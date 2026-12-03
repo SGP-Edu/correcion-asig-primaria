@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corrector de Tareas y Fichas Primaria (Classroom Pro)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- PDF.js para previsualizar documentos PDF multipágina y leer PDFs de rúbrica -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin 1.15s linear infinite;
+        }
+        #privacy-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media (max-height: 820px) {
+            header .py-2 {
+                padding-top: 0.35rem;
+                padding-bottom: 0.35rem;
+            }
+            main.py-3 {
+                padding-top: 0.5rem;
+                padding-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Cabecera Principal Compacta -->
+    <header class="bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-600 text-white shadow-sm sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-white/20 p-1.5 rounded-lg backdrop-blur-sm shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">Corrector de Tareas y Fichas</h1>
+                    <span class="bg-amber-300 text-amber-950 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full">Áreas Primaria</span>
+                    <span class="hidden md:inline text-sky-100 text-xs font-medium">· Mates, Ciencias, Inglés y Plástica</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="hidden xl:inline-flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full text-[11px] font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                    <span>Privacidad Local</span>
+                </span>
+                <button type="button" id="btn-open-guide" class="flex items-center gap-1 bg-white text-indigo-900 hover:bg-indigo-50 active:bg-indigo-100 px-2.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span>Guía</span>
+                </button>
+                <button type="button" id="btn-open-settings" class="flex items-center gap-1 bg-white/15 hover:bg-white/25 active:bg-white/30 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border border-white/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>API</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor de Notificaciones Flotantes -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MODAL 1: GUÍA COMPLETA DE USO -->
+    <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-teal-600 text-white px-5 py-3 flex items-center justify-between">
+                <h2 class="text-base font-extrabold">Guía Completa de Uso en el Aula</h2>
+                <button type="button" id="btn-close-guide" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-1">
+                    <h3 class="font-extrabold text-indigo-950 text-xs sm:text-sm">1. Asignatura, ciclo y rúbrica en PDF</h3>
+                    <ul class="list-disc list-inside space-y-0.5 text-xs text-indigo-900 pl-1">
+                        <li><strong>Asignatura y ciclo:</strong> Elige <em>Matemáticas</em>, <em>Conocimiento del Medio</em>, <em>Inglés</em> o <em>Educación Plástica y Visual</em>, y selecciona el ciclo (<em>1º-2º</em>, <em>3º-4º</em> o <em>5º-6º</em>). Al cambiar de materia se cargan sus 4 criterios, pesos por defecto y descriptores del nivel `1–4`.</li>
+                        <li><strong>Rúbrica PDF personalizada:</strong> Sube un PDF de rúbrica o guía con <em>Subir PDF rúbrica</em>. Puedes activar/desactivar su uso, editar el texto extraído o quitarlo.</li>
+                        <li><strong>Pesos porcentuales:</strong> Ajusta los porcentajes de los 4 criterios o pulsa <em>Restablecer</em> para volver a los pesos por defecto de la asignatura.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1">
+                    <h3 class="font-extrabold text-teal-950 text-xs sm:text-sm">2. Entrada de fichas/tareas y revisión</h3>
+                    <ul class="list-disc list-inside space-y-0.5 text-xs text-teal-900 pl-1">
+                        <li><strong>Fotos y PDF multipágina:</strong> Haz fotos, arrastra imágenes o carga un PDF de fichas. Cambia de hoja con <em>← Ant. / Sig. →</em> o la tira de miniaturas, y añade más con <em>+ Añadir más</em>.</li>
+                        <li><strong>Texto / Ejemplo:</strong> Usa la pestaña <em>Texto / Ejemplo</em> para escribir o pegar respuestas/enunciados o pulsar <em>Cargar ejemplo</em> de la asignatura y ciclo activos.</li>
+                        <li><strong>Puntos a revisar:</strong> Tras analizar, ajusta cualquier nivel (1–4) y despliega <em>Ver puntos a revisar y texto leído / transcrito</em>.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
+                    <h3 class="font-extrabold text-amber-950 text-xs sm:text-sm">3. Privacidad y protección de datos (RGPD)</h3>
+                    <ul class="list-disc list-inside space-y-0.5 text-xs text-amber-900 pl-1">
+                        <li><strong>Máscara antes de analizar:</strong> Tapa el nombre en la página activa con el <strong>pincel</strong> (<em>Fino</em>, <em>Medio</em> o <em>Grueso</em>) o con <em>Ocultar cabecera (15%)</em>; usa <em>Limpiar máscara</em> si necesitas corregir.</li>
+                        <li><strong>Almacenamiento local:</strong> No envíes nombres reales a la IA. El nombre o número de lista del registro se queda solo en este navegador.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-1">
+                    <h3 class="font-extrabold text-sky-950 text-xs sm:text-sm">4. Comentarios de Classroom, Registro CSV, Radiografía y API</h3>
+                    <ul class="list-disc list-inside space-y-0.5 text-xs text-sky-900 pl-1">
+                        <li><strong>Lista y generador de comentarios:</strong> Filtra por categoría o <em>Mis guardados</em>, elige <em>Reemplazar</em> o <em>Añadir al final</em> y pulsa <em>Aplicar de la lista</em>. También puedes pulsar <em>Generar comentario</em>, guardar textos con <em>+ Guardar en lista</em> y copiar con <em>Copiar comentario</em>.</li>
+                        <li><strong>Registro de Clase y CSV/Excel:</strong> Guarda cada alumno con <em>Guardar en Registro</em> y descarga la tabla en <em>CSV / Excel</em> desde la sección desplegable <em>Registro de Clase</em>.</li>
+                        <li><strong>Radiografía del aula y API:</strong> Consulta media, promedios por criterio y repaso sugerido en <em>Radiografía del Aula</em>, y configura tu clave de Gemini en <em>API</em> (o usa <em>Modo Demo</em> sin clave).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 flex justify-end">
+                <button type="button" id="btn-close-guide-footer" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CONFIGURACIÓN API -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="text-sm font-bold text-slate-800">Configuración de Clave API (Gemini)</h3>
+                <button type="button" id="btn-close-settings" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Se guarda únicamente en este navegador. Si la dejas vacía, se usa el <strong>modo demostración</strong>.
+            </p>
+            <div>
+                <label for="custom-api-key" class="block text-xs font-bold text-slate-700 mb-1">Clave API de Gemini:</label>
+                <input type="password" id="custom-api-key" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+            </div>
+            <div class="flex items-center justify-between pt-1">
+                <button type="button" id="btn-clear-api-key" class="px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition">Borrar clave</button>
+                <button type="button" id="btn-save-api-key" class="px-4 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">Guardar clave</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL COMPACTO -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-3 py-3 space-y-3">
+
+        <!-- FILA 1: CAPTURA/ENTRADA (6 COLS) + RÚBRICA Y RESULTADO (6 COLS) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+
+            <!-- COLUMNA IZQUIERDA: ASIGNATURA, CICLO, FOTO/PDF/PRIVACIDAD O TEXTO/EJEMPLO -->
+            <section class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3.5 flex flex-col justify-between space-y-3">
+                <div class="space-y-3">
+                    <!-- 1. Asignatura y Ciclo de Primaria -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="subject-select" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+                                1. Asignatura
+                            </label>
+                            <select id="subject-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition">
+                                <option value="matematicas" selected>Matemáticas</option>
+                                <option value="conocimiento">Conocimiento del Medio</option>
+                                <option value="ingles">Inglés (L2)</option>
+                                <option value="plastica">Educación Plástica y Visual</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ciclo-select" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+                                Ciclo de Primaria
+                            </label>
+                            <select id="ciclo-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition">
+                                <option value="1-2">1º - 2º Primaria</option>
+                                <option value="3-4" selected>3º - 4º Primaria</option>
+                                <option value="5-6">5º - 6º Primaria</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <p id="subject-ciclo-banner" class="text-[11px] text-indigo-950 bg-indigo-50/90 border border-indigo-100 rounded-lg p-2 leading-snug">
+                        <strong>Matemáticas · 3º-4º:</strong> Se valora comprensión del enunciado, estrategia de resolución, precisión en el cálculo y orden/presentación.
+                    </p>
+
+                    <!-- 2. Pestañas de Entrada: Fotos/PDF vs Texto/Ejemplo -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">2. Tarea o Ficha (Fotos o PDF)</span>
+                            <div class="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                                <button type="button" id="tab-photo" class="px-2.5 py-1 rounded-md text-xs font-bold bg-white text-indigo-700 shadow-sm transition">
+                                    Fotos / PDF
+                                </button>
+                                <button type="button" id="tab-text" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-800 transition">
+                                    Texto / Ejemplo
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PESTAÑA FOTOS / PDF -->
+                        <div id="panel-input-photo" class="space-y-2">
+                            <div id="upload-dropzone" class="border-2 border-dashed border-indigo-300 bg-indigo-50/40 hover:bg-indigo-50 rounded-xl p-4 text-center transition cursor-pointer relative">
+                                <input type="file" id="image-input" accept="image/*,application/pdf,.pdf,.tif,.tiff" capture="environment" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <div class="mx-auto w-9 h-9 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mb-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-700">Hacer foto, subir varias fotos o un PDF</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Admite varias imágenes y archivos PDF multipágina</p>
+                            </div>
+
+                            <!-- Vista previa ampliada + Navegación + Herramientas de Privacidad -->
+                            <div id="preview-wrapper" class="hidden space-y-2">
+                                <div class="flex items-center justify-between gap-2 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" id="btn-prev-page" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 disabled:opacity-40 transition">
+                                            ← Ant.
+                                        </button>
+                                        <span id="page-counter-label" class="text-xs font-extrabold text-slate-800 px-1">
+                                            Página 1 de 1
+                                        </span>
+                                        <button type="button" id="btn-next-page" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 disabled:opacity-40 transition">
+                                            Sig. →
+                                        </button>
+                                    </div>
+                                    <span id="page-title-label" class="text-[11px] text-slate-500 truncate max-w-[160px] sm:max-w-[220px]"></span>
+                                </div>
+
+                                <div id="thumbnails-strip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+                                <div class="relative rounded-xl overflow-auto border border-slate-300 bg-slate-900 flex items-center justify-center max-h-[65vh] min-h-[22rem]">
+                                    <canvas id="privacy-canvas" class="max-w-full w-auto h-auto block"></canvas>
+                                </div>
+
+                                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-amber-950">Privacidad: Pincel o franja superior</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <label for="brush-size-select" class="text-[10px] font-bold text-amber-900">Grosor:</label>
+                                            <select id="brush-size-select" class="rounded-lg border border-amber-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-800 focus:outline-none">
+                                                <option value="0.02">Fino</option>
+                                                <option value="0.035" selected>Medio</option>
+                                                <option value="0.06">Grueso</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-amber-800 leading-tight">
+                                        Tapa el nombre en la página activa antes de analizar:
+                                    </p>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button type="button" id="btn-cover-top" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold rounded-lg transition">
+                                            Ocultar cabecera (15%)
+                                        </button>
+                                        <button type="button" id="btn-reset-image" class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-medium rounded-lg transition">
+                                            Limpiar máscara
+                                        </button>
+                                        <label class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-semibold rounded-lg transition cursor-pointer">
+                                            + Añadir más
+                                            <input type="file" id="image-input-add" accept="image/*,application/pdf,.pdf,.tif,.tiff" multiple class="hidden">
+                                        </label>
+                                        <button type="button" id="btn-change-image" class="px-2.5 py-1 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-semibold rounded-lg transition ml-auto">
+                                            Borrar todo
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PESTAÑA TEXTO / EJEMPLO -->
+                        <div id="panel-input-text" class="hidden space-y-2">
+                            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                                <span class="text-[11px] font-semibold text-slate-600">¿Probar al instante?</span>
+                                <button type="button" id="btn-load-example" class="text-[11px] font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-100 hover:bg-indigo-200 px-2 py-0.5 rounded-md transition">
+                                    Cargar ejemplo
+                                </button>
+                            </div>
+                            <textarea id="essay-text-input" rows="6" placeholder="Escribe o pega aquí las respuestas, el problema o la tarea (sin nombre real)..." class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white p-2.5 text-xs sm:text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 leading-snug"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Principal de Análisis -->
+                <div class="space-y-1.5 pt-1">
+                    <button type="button" id="btn-analyze" class="w-full py-2.5 px-4 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-600 to-teal-600 hover:from-indigo-700 hover:to-teal-700 shadow-sm hover:shadow transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span id="btn-analyze-label">Analizar Tarea</span>
+                    </button>
+                    <p id="mode-indicator" class="text-[10px] text-center text-slate-400">
+                        Modo Demo activo si no hay clave API · Configúrala arriba para usar Gemini en vivo.
+                    </p>
+                </div>
+            </section>
+
+            <!-- COLUMNA DERECHA: RÚBRICA PDF, PESOS, RÚBRICA INTERACTIVA, PUNTOS A REVISAR Y COMENTARIO -->
+            <section class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3.5 flex flex-col space-y-3">
+
+                <!-- Selector de Rúbrica en PDF Personalizada -->
+                <div class="bg-sky-50/70 border border-sky-200/90 rounded-xl p-2.5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-950">Rúbrica PDF personalizada</span>
+                            <span id="custom-rubric-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                                Desactivada (usa asignatura/ciclo)
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <label class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold cursor-pointer transition shadow-sm">
+                                Subir PDF rúbrica
+                                <input type="file" id="rubric-pdf-input" accept="application/pdf,.pdf" class="hidden">
+                            </label>
+                            <button type="button" id="btn-clear-rubric-pdf" class="hidden px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-semibold transition">
+                                Quitar
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="custom-rubric-filename" class="text-[11px] text-sky-900">
+                        Opcional: sube un PDF con tus criterios, solucionario o pautas para evaluar sobre él.
+                    </p>
+
+                    <details id="custom-rubric-details" class="hidden bg-white border border-sky-200/80 rounded-lg p-2">
+                        <summary class="text-[11px] font-bold text-sky-900 cursor-pointer select-none">
+                            Ver o editar texto extraído de la rúbrica PDF
+                        </summary>
+                        <div class="mt-1.5 space-y-1.5">
+                            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="custom-rubric-active" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                                <span>Usar este PDF de rúbrica al analizar con Gemini</span>
+                            </label>
+                            <textarea id="custom-rubric-text" rows="3" placeholder="Texto extraído del PDF de rúbrica..." class="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-[11px] text-slate-700 focus:border-sky-500 focus:bg-white focus:outline-none leading-snug"></textarea>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Panel de Pesos Porcentuales Compacto -->
+                <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Pesos rúbrica</span>
+                            <span id="weights-total-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                Total: 100%
+                            </span>
+                        </div>
+                        <button type="button" id="btn-reset-weights" class="text-[11px] font-semibold text-indigo-700 hover:text-indigo-900 underline">
+                            Restablecer por defecto
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2">
+                        <div>
+                            <label id="weight-label-c1" for="weight-c1" class="block text-[10px] font-semibold text-slate-600 mb-0.5 truncate">Crit. 1 (%)</label>
+                            <input type="number" id="weight-c1" min="0" max="100" value="30" class="weight-input w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label id="weight-label-c2" for="weight-c2" class="block text-[10px] font-semibold text-slate-600 mb-0.5 truncate">Crit. 2 (%)</label>
+                            <input type="number" id="weight-c2" min="0" max="100" value="30" class="weight-input w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label id="weight-label-c3" for="weight-c3" class="block text-[10px] font-semibold text-slate-600 mb-0.5 truncate">Crit. 3 (%)</label>
+                            <input type="number" id="weight-c3" min="0" max="100" value="25" class="weight-input w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label id="weight-label-c4" for="weight-c4" class="block text-[10px] font-semibold text-slate-600 mb-0.5 truncate">Crit. 4 (%)</label>
+                            <input type="number" id="weight-c4" min="0" max="100" value="15" class="weight-input w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado Cargando -->
+                <div id="loading-state" class="hidden my-auto text-center py-10 px-4 space-y-2">
+                    <div class="mx-auto w-11 h-11 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin-slow"></div>
+                    <h3 id="loading-title" class="text-sm font-bold text-slate-800">Evaluando la tarea...</h3>
+                    <p class="text-xs text-slate-500">Aplicando descriptores de la asignatura y ciclo.</p>
+                </div>
+
+                <!-- Panel de Rúbrica y Resultados -->
+                <div id="rubric-workspace" class="space-y-3">
+
+                    <!-- Marcador Superior de Nota -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-indigo-50 border border-emerald-200/80 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+                        <div class="space-y-1 text-center sm:text-left">
+                            <span id="eval-source-badge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-teal-800 bg-teal-100 px-2 py-0.5 rounded-full">
+                                Rúbrica lista para evaluar o ajustar
+                            </span>
+                            <div id="classroom-quick-summary" class="text-xs font-bold text-slate-800 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                                C1: 3 | C2: 3 | C3: 3 | C4: 3
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 bg-white px-3.5 py-1.5 rounded-xl border border-emerald-200 shrink-0">
+                            <div class="text-right leading-tight">
+                                <span class="block text-[10px] font-extrabold text-slate-400 uppercase">Nota</span>
+                                <span class="text-[11px] font-medium text-slate-500">/ 10</span>
+                            </div>
+                            <div id="final-score-display" class="text-2xl sm:text-3xl font-extrabold text-teal-600">
+                                7.5
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 Criterios Interactivos en Rejilla Compacta -->
+                    <div id="rubric-criteria-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+
+                    <!-- Puntos a revisar y Transcripción -->
+                    <details class="bg-slate-50/80 border border-slate-200 rounded-xl p-2.5">
+                        <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none">
+                            Ver puntos a revisar y texto leído / transcrito
+                        </summary>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-2.5 pt-2 border-t border-slate-200/70">
+                            <div class="bg-rose-50/70 border border-rose-200/80 rounded-lg p-2.5 space-y-1.5">
+                                <h4 class="text-[11px] font-bold uppercase tracking-wider text-rose-800">
+                                    Puntos / errores para revisar
+                                </h4>
+                                <ul id="mistakes-list" class="space-y-1 text-xs text-slate-700">
+                                    <li class="text-slate-500 italic">Analiza o carga un ejemplo para ver sugerencias.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1.5">
+                                <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                    Texto leído / analizado
+                                </h4>
+                                <p id="transcription-text" class="text-xs text-slate-600 italic leading-snug max-h-20 overflow-y-auto">
+                                    Aún no se ha analizado ninguna tarea en esta sesión.
+                                </p>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Comentario para Google Classroom + Banco Predefinido / Generador -->
+                    <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <label for="classroom-comment" class="text-[11px] font-bold uppercase tracking-wider text-sky-900">
+                                Comentario para Google Classroom
+                            </label>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button type="button" id="btn-generate-preset-comment" class="py-1 px-2.5 rounded-lg font-bold text-sky-900 bg-sky-100 hover:bg-sky-200 border border-sky-300 transition text-[11px]">
+                                    Generar comentario
+                                </button>
+                                <button type="button" id="btn-save-preset-comment" class="py-1 px-2.5 rounded-lg font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition text-[11px]">
+                                    + Guardar en lista
+                                </button>
+                                <button type="button" id="btn-copy-comment" class="py-1.5 px-3 rounded-lg font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5 text-xs">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                                    </svg>
+                                    <span id="copy-btn-text">Copiar comentario</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea id="classroom-comment" rows="2" placeholder="Aquí aparecerá el comentario motivador en segunda persona listo para copiar..." class="w-full rounded-xl border border-sky-200 bg-white p-2.5 text-xs sm:text-sm text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 leading-snug"></textarea>
+
+                        <div class="bg-white/90 border border-sky-200/80 rounded-lg p-2 space-y-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <label for="comment-category-filter" class="text-[10px] font-extrabold uppercase text-slate-600">
+                                        Lista predefinida:
+                                    </label>
+                                    <select id="comment-category-filter" class="rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-800 focus:border-sky-500 focus:outline-none">
+                                        <option value="todos">Todos los tipos</option>
+                                        <option value="elogio">Elogio y esfuerzo</option>
+                                        <option value="comprension">Comprensión y enfoque</option>
+                                        <option value="resolucion">Resolución y técnica</option>
+                                        <option value="presentacion">Presentación y repaso</option>
+                                        <option value="personalizado">Mis guardados</option>
+                                    </select>
+                                    <select id="comment-apply-mode" class="rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 focus:border-sky-500 focus:outline-none">
+                                        <option value="replace">Reemplazar</option>
+                                        <option value="append">Añadir al final</option>
+                                    </select>
+                                </div>
+                                <button type="button" id="btn-delete-selected-preset" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">
+                                    Borrar seleccionado
+                                </button>
+                            </div>
+
+                            <div class="flex items-stretch sm:items-center gap-1.5 flex-col sm:flex-row">
+                                <select id="preset-comment-select" class="flex-grow rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-sky-500 focus:outline-none"></select>
+                                <button type="button" id="btn-apply-preset-comment" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 transition shadow-sm">
+                                    Aplicar de la lista
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guardar en Registro de Clase -->
+                    <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-2.5 flex flex-col sm:flex-row items-stretch sm:items-end gap-2">
+                        <div class="flex-grow">
+                            <label for="student-name-input" class="block text-[10px] font-bold uppercase tracking-wider text-indigo-900 mb-0.5">
+                                Nombre o Nº de lista (solo local)
+                            </label>
+                            <input type="text" id="student-name-input" placeholder="Ej. 07 - Mateo R." class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                        </div>
+                        <button type="button" id="btn-save-registry" class="py-1.5 px-3.5 rounded-lg font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition flex items-center justify-center gap-1 text-xs shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span>Guardar en Registro</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- SECCIÓN PLEGABLE 1: RADIOGRAFÍA DEL AULA -->
+        <details class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3.5">
+            <summary class="flex items-center justify-between gap-2 cursor-pointer select-none list-none">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-800">Radiografía del Aula</h2>
+                    <span class="text-[11px] text-slate-400 hidden sm:inline">· Diagnóstico grupal y repaso sugerido</span>
+                </div>
+                <span class="text-xs font-bold text-indigo-700">Mostrar / Ocultar</span>
+            </summary>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-3">
+                <div class="flex justify-end">
+                    <button type="button" id="btn-refresh-radiography" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                        Actualizar radiografía
+                    </button>
+                </div>
+
+                <div id="radiography-content" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                        <span class="text-[10px] font-bold uppercase text-slate-400">Nota media del grupo</span>
+                        <div id="class-avg-score" class="text-xl font-extrabold text-slate-800 mt-0.5">— / 10</div>
+                        <p id="class-avg-sub" class="text-xs text-slate-500 mt-0.5">Guarda alumnos para calcular la media.</p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                        <span class="text-[10px] font-bold uppercase text-slate-400">Promedio por criterio (1-4)</span>
+                        <div id="class-criteria-avgs" class="text-xs font-semibold text-slate-700 mt-1 space-y-0.5">
+                            <div>C1: — · C2: —</div>
+                            <div>C3: — · C4: —</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3">
+                        <span class="text-[10px] font-bold uppercase text-amber-800">Criterio más débil y repaso</span>
+                        <div id="class-weakest-title" class="text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5">Sin datos suficientes</div>
+                        <p id="class-review-tips" class="text-xs text-amber-900 mt-0.5 leading-snug">
+                            Cuando registres al menos un alumno, aquí verás qué reforzar en la próxima sesión.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- SECCIÓN PLEGABLE 2: REGISTRO DE CLASE Y EXPORTACIÓN EXCEL / CSV -->
+        <details class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3.5">
+            <summary class="flex items-center justify-between gap-2 cursor-pointer select-none list-none">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-800">Registro de Clase</h2>
+                    <span id="registry-count-badge" class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2 py-0.5 rounded-full">0 alumnos</span>
+                </div>
+                <span class="text-xs font-bold text-indigo-700">Mostrar / Ocultar</span>
+            </summary>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <p class="text-xs text-slate-500">
+                        Guardado local en el navegador · Descarga un CSV compatible con Excel y Classroom.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-clear-registry" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 rounded-lg transition">
+                            Vaciar lista
+                        </button>
+                        <button type="button" id="btn-export-csv" class="px-3.5 py-1.5 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            <span>Descargar CSV / Excel</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider bg-slate-50/80">
+                                <th class="py-2 px-2.5 rounded-tl-lg">Alumno / Nº</th>
+                                <th class="py-2 px-2.5">Área / Ciclo</th>
+                                <th class="py-2 px-2.5">Criterios (1-4)</th>
+                                <th class="py-2 px-2.5">Nota / 10</th>
+                                <th class="py-2 px-2.5">Comentario Classroom</th>
+                                <th class="py-2 px-2.5 text-right rounded-tr-lg">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registry-tbody" class="divide-y divide-slate-100 text-xs">
+                            <tr>
+                                <td colspan="6" class="py-6 text-center text-slate-400 text-xs">
+                                    Aún no hay alumnos registrados. Evalúa una tarea y pulsa <strong>"Guardar en Registro"</strong>.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </details>
+
+    </main>
+
+    <footer class="text-center py-2.5 text-[11px] text-slate-400">
+        Corrector de Tareas y Fichas Primaria (Classroom Pro) · Apoyo docente.
+    </footer>
+
+    <script>
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+
+        // --- CONSTANTES Y ESTADO ---
+        const STORAGE_KEY_API = "corrector_primaria_gemini_api_key";
+        const STORAGE_KEY_REGISTRY = "corrector_areas_primaria_registro_v1";
+        const STORAGE_KEY_CUSTOM_RUBRIC = "corrector_areas_primaria_rubric_v1";
+        const STORAGE_KEY_COMMENT_BANK = "corrector_areas_primaria_comments_v1";
+        const DEFAULT_GEMINI_MODELS = [
+            "gemini-3.5-flash-lite",
+            "gemini-2.5-flash-lite",
+            "gemini-2.5-flash"
+        ];
+
+        const CRITERIA_KEYS = ["c1", "c2", "c3", "c4"];
+
+        const SUBJECT_CONFIGS = {
+            matematicas: {
+                label: "Matemáticas",
+                weights: { c1: 30, c2: 30, c3: 25, c4: 15 },
+                criteriaNames: {
+                    c1: "Comprensión y planteamiento",
+                    c2: "Estrategia y procedimiento",
+                    c3: "Cálculo y precisión",
+                    c4: "Presentación y comunicación"
+                },
+                shortNames: {
+                    c1: "Plant.",
+                    c2: "Proc.",
+                    c3: "Cálculo",
+                    c4: "Present."
+                },
+                bannerByCycle: {
+                    "1-2": "<strong>Matemáticas · 1º-2º:</strong> Se valora comprender qué se pide, elegir estrategia sencilla (contar, sumar/restar), precisión básica y trazo numérico claro.",
+                    "3-4": "<strong>Matemáticas · 3º-4º:</strong> Se valora analizar el enunciado y datos, encadenar pasos, cálculo mental/escrito (tablas, multiplicación, división) y rotular con unidades.",
+                    "5-6": "<strong>Matemáticas · 5º-6º:</strong> Se valora resolver problemas multi-paso, estrategias con fracciones/decimales/medida/geometría, precisión con comprobación y orden riguroso."
+                },
+                examples: {
+                    "1-2": "En la caja hay 14 cromos y mi primo me da 5 más. 14 + 5 = 19. Tengo 19 cromos en total.",
+                    "3-4": "Tenemos 3 cajas con 24 rotuladores en cada una y repartimos 12 a otro grupo. Primero calculo 3 x 24 = 72 rotuladores. Luego resto 72 - 12 = 60 rotuladores. Quedan 60 rotuladores.",
+                    "5-6": "Un depósito tiene 480 litros de agua. Hoy se ha gastado 1/4 del total y mañana se gastarán 120 litros más. 1/4 de 480 = 120 litros gastados hoy. Quedan 360 litros; si mañana gastamos 120 litros más, quedarán 240 litros."
+                },
+                reviewTips: {
+                    c1: "Leer los enunciados en voz alta en el aula subrayando 'qué sabemos' y 'qué nos preguntan' antes de operar.",
+                    c2: "Practicar problemas de uno y dos pasos comparando distintas estrategias (dibujo, esquema o descomposición).",
+                    c3: "Dedicar rutinas cortas de cálculo mental, tablas o estimación del resultado para detectar errores de bulto.",
+                    c4: "Pedir siempre indicar las unidades del resultado y escribir una frase breve de respuesta final."
+                },
+                defaultMistakes: {
+                    "1-2": [{ mal: "14 + 5 = 18", bien: "14 + 5 = 19" }],
+                    "3-4": [{ mal: "60 (sin unidad)", bien: "60 rotuladores" }],
+                    "5-6": [{ mal: "1/4 de 480 = 100", bien: "1/4 de 480 = 120 litros" }]
+                },
+                descriptors: {
+                    "1-2": {
+                        c1: {
+                            4: "Identifica qué se pide y qué datos sirven en situaciones sencillas.",
+                            3: "Comprende la idea general con apoyo visual o oral.",
+                            2: "Le cuesta distinguir datos útiles o qué pregunta el problema.",
+                            1: "No logra identificar lo que pide la tarea pese a la ayuda."
+                        },
+                        c2: {
+                            4: "Elige una estrategia adecuada (manipular, dibujar, sumar/restar) y sigue los pasos.",
+                            3: "Aplica un procedimiento correcto en la mayoría de ejercicios.",
+                            2: "Duda al elegir operación o método y necesita guía frecuente.",
+                            1: "No aplica un procedimiento válido para resolver la tarea."
+                        },
+                        c3: {
+                            4: "Realiza sumas, restas o conteos de su nivel con precisión en lo básico.",
+                            3: "Calcula bien en general con algún fallo aislado.",
+                            2: "Comete varios errores de cálculo que cambian el resultado.",
+                            1: "Errores de cálculo constantes que impiden obtener resultados fiables."
+                        },
+                        c4: {
+                            4: "Escribe números legibles y alineados con limpieza básica.",
+                            3: "Números comprensibles y presentación aceptable.",
+                            2: "Trazos poco claros o números desordenados que dificultan leer.",
+                            1: "Presentación muy descuidada o ilegible."
+                        }
+                    },
+                    "3-4": {
+                        c1: {
+                            4: "Analiza el enunciado, selecciona los datos necesarios y plantea bien qué hallar.",
+                            3: "Plantea correctamente la mayoría de actividades con algún pequeño descuido.",
+                            2: "Plantea a medias; confunde datos o pasos del enunciado.",
+                            1: "No comprende el problema ni organiza un planteamiento inicial."
+                        },
+                        c2: {
+                            4: "Selecciona operaciones o estrategias pertinentes y encadena los pasos con lógica.",
+                            3: "Sigue procedimientos correctos con errores leves en algún paso intermedio.",
+                            2: "Aplica estrategias irregulares o incompletas en ejercicios de más de un paso.",
+                            1: "Procedimiento inadecuado o sin relación con lo planteado."
+                        },
+                        c3: {
+                            4: "Domina el cálculo mental y escrito de su ciclo (tablas, multiplicaciones, divisiones sencillas) con exactitud.",
+                            3: "Calcula con bastante precisión, con despistes puntuales.",
+                            2: "Errores frecuentes de cálculo o llevadas/divisiones que alteran soluciones.",
+                            1: "Precisión muy baja en operaciones básicas del ciclo."
+                        },
+                        c4: {
+                            4: "Organiza operaciones con claridad, rotula resultados y expresa soluciones con unidades.",
+                            3: "Presentación ordenada y comprensible en la mayor parte de la ficha.",
+                            2: "Desorden en las cuentas o respuestas sin unidad ni frase final.",
+                            1: "Falta de orden y claridad que dificulta seguir el trabajo."
+                        }
+                    },
+                    "5-6": {
+                        c1: {
+                            4: "Interpreta enunciados complejos o multi-paso, extrae datos clave y define un plan claro.",
+                            3: "Plantea bien el problema y suele identificar los pasos necesarios.",
+                            2: "Plantea de forma incompleta o pasa por alto alguna condición del enunciado.",
+                            1: "No interpreta el problema o elige un planteamiento incoherente."
+                        },
+                        c2: {
+                            4: "Usa estrategias eficaces (fracciones, porcentajes, proporcionalidad, geometría) y justifica pasos.",
+                            3: "Resuelve con un método adecuado y buena secuencia de pasos.",
+                            2: "Aplica métodos mecánicos sin revisar si encajan en el contexto.",
+                            1: "Estrategia errónea o desestructurada que impide avanzar."
+                        },
+                        c3: {
+                            4: "Opera con precisión con naturales, decimales, fracciones o medidas y revisa la razonabilidad del resultado.",
+                            3: "Buen nivel de cálculo con fallos menores o puntuales.",
+                            2: "Errores repetidos de coma decimal, fracciones o unidades que afectan al resultado.",
+                            1: "Cálculo impreciso y sin comprobación del resultado final."
+                        },
+                        c4: {
+                            4: "Estructura el proceso de forma limpia, clara y rigurosa, con unidades y respuesta completa.",
+                            3: "Presentación clara y ordenada con pequeños detalles a pulir.",
+                            2: "Exposición algo desordenada u omisión de unidades/explicación final.",
+                            1: "Trabajo confuso, desorganizado o difícil de interpretar."
+                        }
+                    }
+                }
+            },
+            conocimiento: {
+                label: "Conocimiento del Medio",
+                weights: { c1: 30, c2: 25, c3: 25, c4: 20 },
+                criteriaNames: {
+                    c1: "Conceptos y contenidos",
+                    c2: "Explicación y vocabulario",
+                    c3: "Aplicación y ejemplos",
+                    c4: "Organización y claridad"
+                },
+                shortNames: {
+                    c1: "Conceptos",
+                    c2: "Vocab.",
+                    c3: "Ejemplos",
+                    c4: "Orden"
+                },
+                bannerByCycle: {
+                    "1-2": "<strong>Conocimiento del Medio · 1º-2º:</strong> Se valora reconocer hechos o elementos básicos, explicarlo con palabras sencillas, conectar con lo cercano y mantener orden.",
+                    "3-4": "<strong>Conocimiento del Medio · 3º-4º:</strong> Se valora comprender conceptos centrales, usar vocabulario del tema, aplicar a casos/ejemplos y responder con claridad.",
+                    "5-6": "<strong>Conocimiento del Medio · 5º-6º:</strong> Se valora dominar conceptos y relaciones causa-efecto, usar terminología específica, transferir a casos nuevos y estructurar bien."
+                },
+                examples: {
+                    "1-2": "Los animales vertebrados tienen columna vertebral y huesos, como el perro o la rana. Los invertebrados no tienen huesos, como la mariposa.",
+                    "3-4": "Las plantas fabrican su propio alimento mediante la fotosíntesis usando la luz del sol, el agua y las sales minerales que absorben por la raíz, y el dióxido de carbono.",
+                    "5-6": "La erosión del suelo se acelera cuando se elimina la cubierta vegetal o en pendientes pronunciadas con lluvias intensas; repoblar con especies autóctonas ayuda a retener el suelo."
+                },
+                reviewTips: {
+                    c1: "Repasar en grupo las ideas clave del tema mediante mapas conceptuales o esquemas visuales compartidos.",
+                    c2: "Construir un glosario de términos propios del área y practicar explicarlos con palabras propias sin copiar literal.",
+                    c3: "Proponer casos prácticos o preguntas de '¿qué pasaría si...?' vinculadas al entorno cercano del alumnado.",
+                    c4: "Guiar cómo responder a cada pregunta completa antes de pasar a la siguiente."
+                },
+                defaultMistakes: {
+                    "1-2": [{ mal: "la mariposa tiene hueso", bien: "la mariposa es invertebrada (sin huesos)" }],
+                    "3-4": [{ mal: "toma oxígeno para hacer la fotosíntesis", bien: "absorbe dióxido de carbono" }],
+                    "5-6": [{ mal: "respuesta en una palabra", bien: "explicar la relación causa-efecto" }]
+                },
+                descriptors: {
+                    "1-2": {
+                        c1: {
+                            4: "Reconoce y nombra bien los hechos o elementos básicos trabajados.",
+                            3: "Recuerda la mayoría de ideas clave con apoyo mínimo.",
+                            2: "Recuerda solo partes aisladas o confunde nociones básicas.",
+                            1: "No identifica los contenidos esenciales trabajados."
+                        },
+                        c2: {
+                            4: "Explica con palabras sencillas y claras lo que observa o sabe.",
+                            3: "Se expresa de forma comprensible con vocabulario cotidiano.",
+                            2: "Frases muy breves o con palabras poco precisas.",
+                            1: "Dificultad marcada para explicar sus ideas con claridad."
+                        },
+                        c3: {
+                            4: "Conecta lo aprendido con su vida diaria o con ejemplos cercanos.",
+                            3: "Aporta algún ejemplo sencillo cuando se le pide.",
+                            2: "Le cuesta relacionar el tema con ejemplos cotidianos.",
+                            1: "No logra aplicar el contenido a ejemplos reales."
+                        },
+                        c4: {
+                            4: "Responde a lo que se pregunta y mantiene la ficha limpia y legible.",
+                            3: "Respuestas legibles y bastante centradas en la pregunta.",
+                            2: "Alguna respuesta incompleta o desordenada en la hoja.",
+                            1: "Trabajo desordenado o difícil de seguir."
+                        }
+                    },
+                    "3-4": {
+                        c1: {
+                            4: "Comprende y relaciona con precisión los conceptos centrales del tema.",
+                            3: "Domina los conceptos principales con algún matiz incompleto.",
+                            2: "Muestra lagunas conceptuales o confunde términos cercanos.",
+                            1: "No asimila los conceptos fundamentales de la unidad."
+                        },
+                        c2: {
+                            4: "Redacta respuestas claras e incorpora vocabulario propio de la asignatura.",
+                            3: "Explica bien lo esencial usando algunos términos específicos.",
+                            2: "Vocabulario genérico o explicaciones algo escuetas.",
+                            1: "Explicaciones confusas o sin términos adecuados."
+                        },
+                        c3: {
+                            4: "Aplica bien los contenidos a casos prácticos, imágenes, mapas o ejemplos del entorno.",
+                            3: "Relaciona conceptos con ejemplos pertinentes en la mayoría de casos.",
+                            2: "Ejemplos poco claros o desconectados de la idea principal.",
+                            1: "No aplica los contenidos a situaciones o ejemplos propuestos."
+                        },
+                        c4: {
+                            4: "Estructura respuestas completas, ordenadas y bien diferenciadas por apartado.",
+                            3: "Presentación clara y respuestas bien enfocadas.",
+                            2: "Respuestas algo desordenadas o incompletas en parte de la tarea.",
+                            1: "Falta de orden y claridad en el desarrollo de las respuestas."
+                        }
+                    },
+                    "5-6": {
+                        c1: {
+                            4: "Domina conceptos, procesos y relaciones causa-efecto con rigor acorde al ciclo.",
+                            3: "Comprende bien los contenidos esenciales con pequeñas imprecisiones.",
+                            2: "Comprensión superficial o con confusiones en procesos o relaciones.",
+                            1: "Desconocimiento notable de los contenidos evaluados."
+                        },
+                        c2: {
+                            4: "Argumenta y explica con precisión utilizando terminología específica del área.",
+                            3: "Explica con claridad y emplea vocabulario del tema de forma adecuada.",
+                            2: "Uso impreciso de términos técnicos o explicaciones poco desarrolladas.",
+                            1: "Redacción imprecisa o incoherente que impide entender el razonamiento."
+                        },
+                        c3: {
+                            4: "Transfiere conceptos a casos nuevos, compara situaciones y propone ejemplos pertinentes.",
+                            3: "Aplica correctamente los conceptos a ejemplos y actividades prácticas.",
+                            2: "Aplicación limitada o mecánica sin analizar bien el contexto.",
+                            1: "Incapacidad para transferir lo aprendido a casos prácticos."
+                        },
+                        c4: {
+                            4: "Organiza la información con claridad, jerarquía y coherencia expositiva.",
+                            3: "Estructura clara y legible con detalles menores a mejorar.",
+                            2: "Exposición algo desordenada o con saltos entre ideas.",
+                            1: "Estructura confusa y poco cuidada."
+                        }
+                    }
+                }
+            },
+            ingles: {
+                label: "Inglés (L2)",
+                weights: { c1: 30, c2: 30, c3: 25, c4: 15 },
+                criteriaNames: {
+                    c1: "Comprensión y adecuación",
+                    c2: "Vocabulario y estructuras",
+                    c3: "Corrección y ortografía (L2)",
+                    c4: "Presentación y esfuerzo"
+                },
+                shortNames: {
+                    c1: "Compr.",
+                    c2: "Vocab./Est.",
+                    c3: "Correcc.",
+                    c4: "Present."
+                },
+                bannerByCycle: {
+                    "1-2": "<strong>Inglés (L2) · 1º-2º:</strong> Se valora comprender consignas sencillas, usar léxico y fórmulas básicas, grafía comprensible y actitud participativa.",
+                    "3-4": "<strong>Inglés (L2) · 3º-4º:</strong> Se valora entender actividades/textos breves, construir frases sencillas con vocabulario del tema, corrección básica y esmero.",
+                    "5-6": "<strong>Inglés (L2) · 5º-6º:</strong> Se valora comprensión adecuada al contexto, variedad léxica y estructuras de ciclo, corrección ortográfica/gramatical y presentación."
+                },
+                examples: {
+                    "1-2": "Hello! My name is Leo. I like blue and green. I have got a dog.",
+                    "3-4": "On Mondays I play basketball after school. I don't like fish, but I like pasta and apples. My favourite subject is English.",
+                    "5-6": "Yesterday we visited the science museum with our class. We saw old machines and learned how energy works. Tomorrow we are going to do a project in groups."
+                },
+                reviewTips: {
+                    c1: "Practicar lectura guiada de consignas y palabras clave en inglés antes de responder.",
+                    c2: "Reforzar bancos de vocabulario y marcos de frase ('sentence starters') en oraciones cortas.",
+                    c3: "Revisar patrones ortográficos frecuentes del inglés, mayúsculas ('I') y concordancia en frases modelo.",
+                    c4: "Fomentar completar todas las partes de la ficha y releer lo escrito antes de entregar."
+                },
+                defaultMistakes: {
+                    "1-2": [{ mal: "i like dog", bien: "I like dogs" }],
+                    "3-4": [{ mal: "he don't like", bien: "he doesn't like" }],
+                    "5-6": [{ mal: "yesterday we go", bien: "yesterday we went" }]
+                },
+                descriptors: {
+                    "1-2": {
+                        c1: {
+                            4: "Entiende consignas, palabras y expresiones básicas en inglés y responde acorde a lo pedido.",
+                            3: "Comprende las tareas sencillas con apoyo visual o del modelo.",
+                            2: "Comprende parcialmente y necesita ayuda para ubicar la respuesta.",
+                            1: "No comprende lo solicitado ni responde de forma adecuada."
+                        },
+                        c2: {
+                            4: "Usa palabras y fórmulas muy sencillas de forma apropiada.",
+                            3: "Utiliza vocabulario básico conocido con apoyo del aula.",
+                            2: "Vocabulario muy limitado; repite palabras sueltas.",
+                            1: "Apenas utiliza vocabulario o estructuras del nivel."
+                        },
+                        c3: {
+                            4: "Escribe o asocia las palabras básicas con notable corrección para su inicio en inglés.",
+                            3: "Escritura comprensible con pequeños errores propios del aprendizaje.",
+                            2: "Errores frecuentes de grafía, pero se reconoce la palabra intentada.",
+                            1: "Grafías muy alteradas o difíciles de reconocer."
+                        },
+                        c4: {
+                            4: "Completa la actividad con limpieza, trazo claro y actitud participativa.",
+                            3: "Trabajo limpio y terminado en su mayor parte.",
+                            2: "Deja huecos o presenta la ficha algo descuidada.",
+                            1: "Actividad incompleta o muy descuidada."
+                        }
+                    },
+                    "3-4": {
+                        c1: {
+                            4: "Comprende textos breves, preguntas o actividades guiadas y responde de forma pertinente.",
+                            3: "Entiende el sentido general y responde bien en la mayoría de ítems.",
+                            2: "Comprende a medias; responde fuera de contexto en algún ejercicio.",
+                            1: "Dificultad general para comprender y adecuar sus respuestas."
+                        },
+                        c2: {
+                            4: "Emplea vocabulario del tema y frases cortas bien construidas según los modelos trabajados.",
+                            3: "Usa vocabulario adecuado y estructuras sencillas con leves dudas.",
+                            2: "Vocabulario escaso o estructuras repetitivas o incompletas.",
+                            1: "No logra construir frases sencillas ni usar el léxico del tema."
+                        },
+                        c3: {
+                            4: "Escribe palabras y frases cortas con buena corrección ortográfica y gramatical para el ciclo.",
+                            3: "Corrección aceptable; errores puntuales que no impiden entender.",
+                            2: "Errores recurrentes de ortografía en inglés o concordancia.",
+                            1: "Errores constantes que dificultan la comprensión de lo escrito."
+                        },
+                        c4: {
+                            4: "Presenta el trabajo limpio, ordenado y completo, mostrando esfuerzo por usar el inglés.",
+                            3: "Presentación clara y tarea completada en su mayoría.",
+                            2: "Presentación algo desordenada o partes sin terminar.",
+                            1: "Falta de cuidado y constancia en la realización de la tarea."
+                        }
+                    },
+                    "5-6": {
+                        c1: {
+                            4: "Comprende mensajes, textos o preguntas de nivel de ciclo y responde con adecuación al contexto.",
+                            3: "Comprende bien la idea principal y la mayoría de detalles solicitados.",
+                            2: "Comprensión parcial; omite matices o responde de forma incompleta.",
+                            1: "No comprende adecuadamente el texto o la consigna."
+                        },
+                        c2: {
+                            4: "Utiliza vocabulario variado del ciclo y estructuras gramaticales con soltura.",
+                            3: "Usa léxico apropiado y estructuras correctas en la mayoría de frases.",
+                            2: "Estructuras básicas con fallos frecuentes o vocabulario limitado.",
+                            1: "Repertorio léxico y gramatical insuficiente para la tarea."
+                        },
+                        c3: {
+                            4: "Mantiene buena corrección ortográfica, puntuación y concordancia en frases o párrafos breves.",
+                            3: "Buena corrección general con errores leves o aislados.",
+                            2: "Errores frecuentes de ortografía o estructura que afectan a la fluidez.",
+                            1: "Corrección insuficiente que dificulta seriamente la lectura."
+                        },
+                        c4: {
+                            4: "Entrega un trabajo limpio, bien organizado y completo, con revisión cuidadosa.",
+                            3: "Presentación ordenada y tarea bien resuelta en general.",
+                            2: "Descuido en la presentación o partes incompletas.",
+                            1: "Presentación desordenada y esfuerzo insuficiente."
+                        }
+                    }
+                }
+            },
+            plastica: {
+                label: "Educación Plástica y Visual",
+                weights: { c1: 25, c2: 25, c3: 30, c4: 20 },
+                criteriaNames: {
+                    c1: "Adecuación a la propuesta",
+                    c2: "Técnica y uso de materiales",
+                    c3: "Creatividad y expresión",
+                    c4: "Limpieza y cuidado"
+                },
+                shortNames: {
+                    c1: "Propuesta",
+                    c2: "Técnica",
+                    c3: "Creativ.",
+                    c4: "Limpieza"
+                },
+                bannerByCycle: {
+                    "1-2": "<strong>Plástica · 1º-2º:</strong> Se valora seguir la propuesta sencilla, control básico de trazos/materiales, expresión espontánea y cuidado de la hoja.",
+                    "3-4": "<strong>Plástica · 3º-4º:</strong> Se valora ajustar el trabajo a la consigna, uso adecuado de la técnica/materiales, ideas creativas y acabado limpio.",
+                    "5-6": "<strong>Plástica · 5º-6º:</strong> Se valora fidelidad a la propuesta, dominio técnico y selección de recursos, originalidad/expresión visual y esmero final."
+                },
+                examples: {
+                    "1-2": "Dibujo de mi casa en el campo con sol, nubes y árboles usando ceras blandas y lápices de colores.",
+                    "3-4": "Composición geométrica con colores cálidos y fríos alternados, cuidando el relleno uniforme y el contorno.",
+                    "5-6": "Cartel sobre el cuidado del agua combinando collage de papeles reciclados, contraste cromático y un lema claro."
+                },
+                reviewTips: {
+                    c1: "Repasar los elementos obligatorios de la propuesta antes de empezar a colorear o montar.",
+                    c2: "Hacer pequeñas pruebas previas de trazo, mezcla de color o recorte antes de trabajar en la lámina final.",
+                    c3: "Animar a aportar detalles propios o variaciones creativas manteniendo la intención visual del trabajo.",
+                    c4: "Recordar limpiar manos/mesa y cuidar bordes y secado antes de entregar la obra."
+                },
+                defaultMistakes: {
+                    "1-2": [{ mal: "coloreado muy rápido fuera del borde", bien: "trazo más pausado dentro del contorno" }],
+                    "3-4": [{ mal: "mezcla de colores cálidos y fríos sin criterio", bien: "separar zonas cálidas y frías según la propuesta" }],
+                    "5-6": [{ mal: "bordes rasgados o pegamento visible", bien: "recorte limpio y encolado uniforme" }]
+                },
+                descriptors: {
+                    "1-2": {
+                        c1: {
+                            4: "Realiza el trabajo atendiendo a lo pedido en la consigna con apoyo sencillo.",
+                            3: "Sigue la idea general de la propuesta en la mayor parte de la actividad.",
+                            2: "Se desvía en algún punto de lo solicitado o necesita recordatorios frecuentes.",
+                            1: "No sigue la consigna propuesta."
+                        },
+                        c2: {
+                            4: "Maneja lápices, ceras o recortes con control básico adecuado a su edad.",
+                            3: "Usa los materiales de forma aceptable, con algo de ayuda puntual.",
+                            2: "Le cuesta controlar el trazo, el color o el recorte en algunos momentos.",
+                            1: "Dificultad acusada para manejar los materiales básicos de la tarea."
+                        },
+                        c3: {
+                            4: "Aporta ideas propias, color y ganas de expresarse en su creación.",
+                            3: "Muestra iniciativa sencilla y transmite lo que quiere contar.",
+                            2: "Propuesta algo escueta o muy repetitiva, pero con algún rasgo propio.",
+                            1: "Apenas muestra iniciativa o expresión personal."
+                        },
+                        c4: {
+                            4: "Mantiene el papel y el espacio de trabajo razonablemente limpios y cuidados.",
+                            3: "Cuidado aceptable, con pequeñas manchas o arrugas propias de la edad.",
+                            2: "Bastantes manchas, tachones o arrugas que afean el resultado.",
+                            1: "Trabajo muy descuidado o deteriorado."
+                        }
+                    },
+                    "3-4": {
+                        c1: {
+                            4: "Interpreta bien la propuesta y respeta los elementos o temas indicados.",
+                            3: "Cumple la consigna de forma adecuada con algún detalle menor a ajustar.",
+                            2: "Cumplimiento parcial; omite algún aspecto importante de la propuesta.",
+                            1: "El resultado no responde a lo pedido en la actividad."
+                        },
+                        c2: {
+                            4: "Aplica bien las técnicas o herramientas trabajadas con intención.",
+                            3: "Utiliza los materiales con soltura general y algún fallo leve de ejecución.",
+                            2: "Uso irregular de la técnica o aplicación poco cuidada de los materiales.",
+                            1: "No aplica la técnica trabajada ni controla el material."
+                        },
+                        c3: {
+                            4: "Propone soluciones originales, detalles expresivos y un enfoque personal atractivo.",
+                            3: "Aporta ideas claras y algún toque creativo o expresivo interesante.",
+                            2: "Solución algo convencional o con poco desarrollo creativo.",
+                            1: "Falta de iniciativa y de aportación personal en el trabajo."
+                        },
+                        c4: {
+                            4: "Presenta una obra limpia, cuidada y respetuosa con el soporte y los materiales.",
+                            3: "Buena limpieza general con pequeños descuidos puntuales.",
+                            2: "Limpieza irregular o bordes o acabados poco cuidados.",
+                            1: "Presentación descuidada y falta de esmero en el acabado."
+                        }
+                    },
+                    "5-6": {
+                        c1: {
+                            4: "Desarrolla la propuesta con fidelidad a la consigna e incorpora bien las pautas del encargo.",
+                            3: "Adecuación buena a lo solicitado con leves desviaciones puntuales.",
+                            2: "Se ajusta solo en parte a las indicaciones o deja elementos sin abordar.",
+                            1: "No atiende a los requisitos básicos de la propuesta."
+                        },
+                        c2: {
+                            4: "Domina con soltura las técnicas y recursos plásticos propuestos, eligiendo bien cómo aplicarlos.",
+                            3: "Buen manejo técnico y uso adecuado de materiales con pequeños detalles a pulir.",
+                            2: "Técnica imprecisa o aprovechamiento limitado de las posibilidades del material.",
+                            1: "Ejecución técnica muy deficiente o inadecuada para el ciclo."
+                        },
+                        c3: {
+                            4: "Destaca por su originalidad, expresividad visual y coherencia estética o comunicativa.",
+                            3: "Buenas ideas y expresión personal clara, con margen para arriesgar más.",
+                            2: "Idea poco original o desarrollo expresivo algo plano.",
+                            1: "Sin aportación creativa ni intención expresiva apreciable."
+                        },
+                        c4: {
+                            4: "Cuida con esmero la limpieza, el acabado final y la conservación del soporte.",
+                            3: "Presentación limpia y bien cuidada en su mayor parte.",
+                            2: "Acabado algo descuidado o manchas o roces evitables.",
+                            1: "Acabado muy descuidado y poca atención al detalle final."
+                        }
+                    }
+                }
+            }
+        };
+
+        const DEFAULT_PRESET_COMMENTS = [
+            {
+                id: "p_elogio_1",
+                category: "elogio",
+                label: "Muy buen trabajo y esfuerzo",
+                text: "¡Qué buen trabajo has hecho en esta tarea! Se nota tu esfuerzo y se entiende muy bien lo que has resuelto. Sigue así."
+            },
+            {
+                id: "p_comprension_1",
+                category: "comprension",
+                label: "Leer bien la consigna antes de empezar",
+                text: "Has trabajado bien la ficha. Para la próxima vez, lee despacio qué se pide en cada apartado y marca los datos o pistas clave antes de responder."
+            },
+            {
+                id: "p_resolucion_1",
+                category: "resolucion",
+                label: "Cuidar los pasos y la precisión",
+                text: "Buen avance en la actividad. Como reto para la siguiente, revisa cada paso con calma y comprueba el resultado antes de darlo por terminado."
+            },
+            {
+                id: "p_presentacion_1",
+                category: "presentacion",
+                label: "Mejorar orden, unidades o repaso final",
+                text: "Has completado la tarea con ganas. Recuerda cuidar el orden, incluir las unidades o detalles que correspondan y hacer un repaso rápido antes de entregar."
+            }
+        ];
+
+        let activeInputTab = "photo";
+        let pagesQueue = [];
+        let currentPageIndex = 0;
+        let isDrawingMask = false;
+        let lastPoint = null;
+
+        let customRubric = { fileName: "", text: "", active: false };
+        let commentBank = [];
+
+        let weights = { ...SUBJECT_CONFIGS.matematicas.weights };
+        let scores = { c1: 3, c2: 3, c3: 3, c4: 3 };
+        let currentMistakes = [];
+        let currentTranscription = "";
+        let currentSourceLabel = "Rúbrica lista para evaluar o ajustar";
+        let classRegistry = [];
+
+        // --- ELEMENTOS DEL DOM ---
+        const guideModal = document.getElementById("guide-modal");
+        const settingsModal = document.getElementById("settings-modal");
+        const customApiKeyInput = document.getElementById("custom-api-key");
+
+        const subjectSelect = document.getElementById("subject-select");
+        const cicloSelect = document.getElementById("ciclo-select");
+        const subjectCicloBanner = document.getElementById("subject-ciclo-banner");
+
+        const tabPhoto = document.getElementById("tab-photo");
+        const tabText = document.getElementById("tab-text");
+        const panelInputPhoto = document.getElementById("panel-input-photo");
+        const panelInputText = document.getElementById("panel-input-text");
+
+        const uploadDropzone = document.getElementById("upload-dropzone");
+        const imageInput = document.getElementById("image-input");
+        const imageInputAdd = document.getElementById("image-input-add");
+        const previewWrapper = document.getElementById("preview-wrapper");
+        const btnPrevPage = document.getElementById("btn-prev-page");
+        const btnNextPage = document.getElementById("btn-next-page");
+        const pageCounterLabel = document.getElementById("page-counter-label");
+        const pageTitleLabel = document.getElementById("page-title-label");
+        const thumbnailsStrip = document.getElementById("thumbnails-strip");
+        const brushSizeSelect = document.getElementById("brush-size-select");
+        const privacyCanvas = document.getElementById("privacy-canvas");
+        const ctx = privacyCanvas.getContext("2d");
+
+        const btnCoverTop = document.getElementById("btn-cover-top");
+        const btnResetImage = document.getElementById("btn-reset-image");
+        const btnChangeImage = document.getElementById("btn-change-image");
+
+        const btnLoadExample = document.getElementById("btn-load-example");
+        const essayTextInput = document.getElementById("essay-text-input");
+        const btnAnalyze = document.getElementById("btn-analyze");
+        const btnAnalyzeLabel = document.getElementById("btn-analyze-label");
+        const modeIndicator = document.getElementById("mode-indicator");
+
+        const rubricPdfInput = document.getElementById("rubric-pdf-input");
+        const btnClearRubricPdf = document.getElementById("btn-clear-rubric-pdf");
+        const customRubricBadge = document.getElementById("custom-rubric-badge");
+        const customRubricFilename = document.getElementById("custom-rubric-filename");
+        const customRubricDetails = document.getElementById("custom-rubric-details");
+        const customRubricActive = document.getElementById("custom-rubric-active");
+        const customRubricText = document.getElementById("custom-rubric-text");
+
+        const weightInputs = {
+            c1: document.getElementById("weight-c1"),
+            c2: document.getElementById("weight-c2"),
+            c3: document.getElementById("weight-c3"),
+            c4: document.getElementById("weight-c4")
+        };
+        const weightLabels = {
+            c1: document.getElementById("weight-label-c1"),
+            c2: document.getElementById("weight-label-c2"),
+            c3: document.getElementById("weight-label-c3"),
+            c4: document.getElementById("weight-label-c4")
+        };
+        const weightsTotalBadge = document.getElementById("weights-total-badge");
+        const btnResetWeights = document.getElementById("btn-reset-weights");
+
+        const loadingState = document.getElementById("loading-state");
+        const loadingTitle = document.getElementById("loading-title");
+        const rubricWorkspace = document.getElementById("rubric-workspace");
+        const evalSourceBadge = document.getElementById("eval-source-badge");
+        const classroomQuickSummary = document.getElementById("classroom-quick-summary");
+        const finalScoreDisplay = document.getElementById("final-score-display");
+        const rubricCriteriaList = document.getElementById("rubric-criteria-list");
+        const mistakesList = document.getElementById("mistakes-list");
+        const transcriptionText = document.getElementById("transcription-text");
+
+        const classroomComment = document.getElementById("classroom-comment");
+        const btnGeneratePresetComment = document.getElementById("btn-generate-preset-comment");
+        const btnSavePresetComment = document.getElementById("btn-save-preset-comment");
+        const btnCopyComment = document.getElementById("btn-copy-comment");
+        const copyBtnText = document.getElementById("copy-btn-text");
+        const commentCategoryFilter = document.getElementById("comment-category-filter");
+        const commentApplyMode = document.getElementById("comment-apply-mode");
+        const presetCommentSelect = document.getElementById("preset-comment-select");
+        const btnApplyPresetComment = document.getElementById("btn-apply-preset-comment");
+        const btnDeleteSelectedPreset = document.getElementById("btn-delete-selected-preset");
+
+        const studentNameInput = document.getElementById("student-name-input");
+        const btnSaveRegistry = document.getElementById("btn-save-registry");
+        const btnClearRegistry = document.getElementById("btn-clear-registry");
+        const btnExportCsv = document.getElementById("btn-export-csv");
+        const registryTbody = document.getElementById("registry-tbody");
+        const registryCountBadge = document.getElementById("registry-count-badge");
+
+        const btnRefreshRadiography = document.getElementById("btn-refresh-radiography");
+        const classAvgScore = document.getElementById("class-avg-score");
+        const classAvgSub = document.getElementById("class-avg-sub");
+        const classCriteriaAvgs = document.getElementById("class-criteria-avgs");
+        const classWeakestTitle = document.getElementById("class-weakest-title");
+        const classReviewTips = document.getElementById("class-review-tips");
+
+        function getCurrentSubjectConfig() {
+            return SUBJECT_CONFIGS[subjectSelect.value] || SUBJECT_CONFIGS.matematicas;
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colors = {
+                info: "bg-slate-800 text-white",
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white"
+            };
+            toast.className = `${colors[type] || colors.info} px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto max-w-xs`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            });
+
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- MODALES ---
+        document.getElementById("btn-open-guide").addEventListener("click", () => guideModal.classList.remove("hidden"));
+        document.getElementById("btn-close-guide").addEventListener("click", () => guideModal.classList.add("hidden"));
+        document.getElementById("btn-close-guide-footer").addEventListener("click", () => guideModal.classList.add("hidden"));
+        guideModal.addEventListener("click", (e) => {
+            if (e.target === guideModal) guideModal.classList.add("hidden");
+        });
+
+        document.getElementById("btn-open-settings").addEventListener("click", () => {
+            customApiKeyInput.value = localStorage.getItem(STORAGE_KEY_API) || "";
+            settingsModal.classList.remove("hidden");
+        });
+        document.getElementById("btn-close-settings").addEventListener("click", () => settingsModal.classList.add("hidden"));
+        settingsModal.addEventListener("click", (e) => {
+            if (e.target === settingsModal) settingsModal.classList.add("hidden");
+        });
+
+        document.getElementById("btn-save-api-key").addEventListener("click", () => {
+            const key = customApiKeyInput.value.trim();
+            if (key) {
+                localStorage.setItem(STORAGE_KEY_API, key);
+                showToast("Clave API guardada en este navegador.", "success");
+            } else {
+                localStorage.removeItem(STORAGE_KEY_API);
+                showToast("Clave vacía: se usará el modo demostración.", "info");
+            }
+            updateModeIndicator();
+            settingsModal.classList.add("hidden");
+        });
+
+        document.getElementById("btn-clear-api-key").addEventListener("click", () => {
+            customApiKeyInput.value = "";
+            localStorage.removeItem(STORAGE_KEY_API);
+            updateModeIndicator();
+            showToast("Clave eliminada. Modo demostración activado.", "info");
+        });
+
+        function getApiKey() {
+            return (localStorage.getItem(STORAGE_KEY_API) || "").trim();
+        }
+
+        function updateModeIndicator() {
+            if (getApiKey()) {
+                modeIndicator.innerHTML = 'Clave API configurada · Analizando con <strong>Gemini API</strong>.';
+                modeIndicator.className = "text-[10px] text-center text-emerald-700 font-medium";
+            } else {
+                modeIndicator.innerHTML = 'Sin clave API · <strong>Modo Demo</strong> activo (o configura tu clave arriba).';
+                modeIndicator.className = "text-[10px] text-center text-slate-400";
+            }
+        }
+
+        // --- BANCO DE COMENTARIOS ---
+        function loadCommentBank() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_COMMENT_BANK);
+                const parsed = raw ? JSON.parse(raw) : null;
+                commentBank = Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_PRESET_COMMENTS];
+            } catch (e) {
+                commentBank = [...DEFAULT_PRESET_COMMENTS];
+            }
+            renderPresetCommentsSelect();
+        }
+
+        function saveCommentBank() {
+            try {
+                localStorage.setItem(STORAGE_KEY_COMMENT_BANK, JSON.stringify(commentBank));
+            } catch (e) {}
+        }
+
+        function renderPresetCommentsSelect(selectId = null) {
+            const filterVal = commentCategoryFilter.value;
+            const filtered = filterVal === "todos"
+                ? commentBank
+                : commentBank.filter((item) => item.category === filterVal);
+
+            presetCommentSelect.innerHTML = "";
+            if (!filtered.length) {
+                const opt = document.createElement("option");
+                opt.value = "";
+                opt.textContent = "No hay comentarios en esta categoría";
+                presetCommentSelect.appendChild(opt);
+                btnDeleteSelectedPreset.classList.add("hidden");
+                return;
+            }
+
+            filtered.forEach((item) => {
+                const opt = document.createElement("option");
+                opt.value = item.id;
+                opt.textContent = `${item.label} — "${item.text.slice(0, 62)}${item.text.length > 62 ? "…" : ""}"`;
+                presetCommentSelect.appendChild(opt);
+            });
+
+            if (selectId && filtered.some((x) => x.id === selectId)) {
+                presetCommentSelect.value = selectId;
+            }
+
+            updateDeletePresetButtonVisibility();
+        }
+
+        function updateDeletePresetButtonVisibility() {
+            const selectedId = presetCommentSelect.value;
+            const item = commentBank.find((x) => x.id === selectedId);
+            if (item && item.category === "personalizado") {
+                btnDeleteSelectedPreset.classList.remove("hidden");
+            } else {
+                btnDeleteSelectedPreset.classList.add("hidden");
+            }
+        }
+
+        commentCategoryFilter.addEventListener("change", () => renderPresetCommentsSelect());
+        presetCommentSelect.addEventListener("change", updateDeletePresetButtonVisibility);
+
+        function applyTextToClassroomComment(newText) {
+            const clean = String(newText || "").trim();
+            if (!clean) return;
+            if (commentApplyMode.value === "append" && classroomComment.value.trim()) {
+                classroomComment.value = `${classroomComment.value.trim()} ${clean}`;
+            } else {
+                classroomComment.value = clean;
+            }
+        }
+
+        btnApplyPresetComment.addEventListener("click", () => {
+            const item = commentBank.find((x) => x.id === presetCommentSelect.value);
+            if (!item) {
+                showToast("Selecciona un comentario de la lista.", "error");
+                return;
+            }
+            applyTextToClassroomComment(item.text);
+            showToast("Comentario aplicado desde la lista.", "success");
+        });
+
+        btnSavePresetComment.addEventListener("click", () => {
+            const currentText = classroomComment.value.trim();
+            if (!currentText) {
+                showToast("Escribe o genera primero un comentario para guardarlo.", "error");
+                return;
+            }
+            const shortLabel = currentText.split(/[.!?]/)[0].trim().slice(0, 38) || "Comentario guardado";
+            const newItem = {
+                id: "custom_" + Date.now(),
+                category: "personalizado",
+                label: shortLabel,
+                text: currentText
+            };
+            commentBank.unshift(newItem);
+            saveCommentBank();
+            commentCategoryFilter.value = "personalizado";
+            renderPresetCommentsSelect(newItem.id);
+            showToast("Comentario guardado en 'Mis guardados'.", "success");
+        });
+
+        btnDeleteSelectedPreset.addEventListener("click", () => {
+            const item = commentBank.find((x) => x.id === presetCommentSelect.value);
+            if (!item || item.category !== "personalizado") return;
+            commentBank = commentBank.filter((x) => x.id !== item.id);
+            saveCommentBank();
+            renderPresetCommentsSelect();
+            showToast("Comentario guardado eliminado.", "info");
+        });
+
+        function buildLocalGeneratedComment() {
+            const cfg = getCurrentSubjectConfig();
+            const cicloLabel = cicloSelect.value.replace("-", "º-") + "º Primaria";
+            const avg = (scores.c1 + scores.c2 + scores.c3 + scores.c4) / 4;
+            let weakest = CRITERIA_KEYS[0];
+            CRITERIA_KEYS.forEach((k) => {
+                if (scores[k] < scores[weakest]) weakest = k;
+            });
+
+            const opening = avg >= 3.5
+                ? `¡Muy buen trabajo en ${cfg.label} (${cicloLabel})! Has resuelto la tarea con gran acierto.`
+                : avg >= 2.5
+                    ? `¡Buen trabajo en ${cfg.label} (${cicloLabel})! Se ve el esfuerzo en la actividad.`
+                    : `¡Ánimo con ${cfg.label} (${cicloLabel})! Has dado un paso importante al trabajar la propuesta.`;
+
+            const adviceMap = {
+                matematicas: {
+                    c1: "Para la próxima, marca bien qué pide el problema y qué datos necesitas antes de operar.",
+                    c2: "Revisa los pasos intermedios para asegurarte de que la estrategia encaja con lo que se pregunta.",
+                    c3: "Comprueba los cálculos con calma para evitar despistes en el resultado final.",
+                    c4: "Recuerda escribir el resultado con su unidad y una respuesta clara."
+                },
+                conocimiento: {
+                    c1: "Para la próxima, repasa las ideas principales del tema antes de responder.",
+                    c2: "Intenta explicar con tus palabras usando vocabulario propio del tema.",
+                    c3: "Busca algún ejemplo concreto o caso cercano para reforzar tu respuesta.",
+                    c4: "Organiza bien cada respuesta para que quede clara y completa."
+                },
+                ingles: {
+                    c1: "Lee bien qué pide cada pregunta o actividad en inglés antes de contestar.",
+                    c2: "Practica vocabulario del tema y estructuras sencillas para expresarte con más soltura.",
+                    c3: "Revisa la ortografía en inglés y la escritura de las frases antes de entregar.",
+                    c4: "Completa toda la actividad con cuidado y haz una lectura final."
+                },
+                plastica: {
+                    c1: "Fíjate bien en todos los elementos que pide la propuesta antes de empezar.",
+                    c2: "Prueba la técnica con calma para controlar mejor el trazo o los materiales.",
+                    c3: "Anímate a aportar algún detalle creativo o personal que dé más fuerza a tu trabajo.",
+                    c4: "Cuida la limpieza y los acabados finales antes de entregar."
+                }
+            };
+
+            const focusText = (adviceMap[subjectSelect.value] || adviceMap.matematicas)[weakest];
+            return `${opening} ${focusText}`;
+        }
+
+        async function generateCommentWithGemini(apiKey, subjectKey, ciclo, customRubricText) {
+            const cfg = SUBJECT_CONFIGS[subjectKey] || SUBJECT_CONFIGS.matematicas;
+            const prompt = `Redacta un comentario breve, cercano y motivador en segunda persona ("tú") para un alumno/a de ${ciclo.replace("-", "º-")}º de Primaria en Google Classroom, para la asignatura de ${cfg.label}.
+Puntuaciones actuales (1 a 4): ${cfg.criteriaNames.c1}=${scores.c1}, ${cfg.criteriaNames.c2}=${scores.c2}, ${cfg.criteriaNames.c3}=${scores.c3}, ${cfg.criteriaNames.c4}=${scores.c4}.
+${customRubricText ? `Ten en cuenta esta rúbrica:\n"""${customRubricText.slice(0, 3000)}"""` : ""}
+Devuelve solo el texto del comentario (2 o 3 frases máximo, sin comillas ni listas).`;
+
+            const payload = {
+                contents: [{ role: "user", parts: [{ text: prompt }] }]
+            };
+
+            for (const modelName of DEFAULT_GEMINI_MODELS) {
+                try {
+                    const cleanModel = modelName.replace(/^models\//, "");
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) continue;
+                    const json = await res.json();
+                    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                    if (text) return text;
+                } catch (_) {}
+            }
+            return buildLocalGeneratedComment();
+        }
+
+        btnGeneratePresetComment.addEventListener("click", async () => {
+            btnGeneratePresetComment.disabled = true;
+            const prevLabel = btnGeneratePresetComment.textContent;
+            btnGeneratePresetComment.textContent = "Generando...";
+
+            try {
+                const apiKey = getApiKey();
+                const generated = apiKey
+                    ? await generateCommentWithGemini(apiKey, subjectSelect.value, cicloSelect.value, getActiveCustomRubricText())
+                    : buildLocalGeneratedComment();
+
+                const newItem = {
+                    id: "gen_" + Date.now(),
+                    category: "personalizado",
+                    label: `Generado (${getCurrentSubjectConfig().label.split(" ")[0]} ${cicloSelect.value.replace("-", "º-")}º)`,
+                    text: generated
+                };
+                commentBank.unshift(newItem);
+                saveCommentBank();
+                commentCategoryFilter.value = "personalizado";
+                renderPresetCommentsSelect(newItem.id);
+                applyTextToClassroomComment(generated);
+                showToast("Comentario generado y añadido a la lista.", "success");
+            } catch (err) {
+                console.error(err);
+                const fallback = buildLocalGeneratedComment();
+                applyTextToClassroomComment(fallback);
+                showToast("Comentario generado en modo local.", "info");
+            } finally {
+                btnGeneratePresetComment.disabled = false;
+                btnGeneratePresetComment.textContent = prevLabel;
+            }
+        });
+
+        // --- RÚBRICA PDF ---
+        async function extractTextFromPdf(file) {
+            if (!window.pdfjsLib) throw new Error("PDF.js no está disponible.");
+            const buf = await readFileAsArrayBuffer(file);
+            const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+            const chunks = [];
+            for (let p = 1; p <= pdf.numPages; p++) {
+                const page = await pdf.getPage(p);
+                const textContent = await page.getTextContent();
+                const pageText = (textContent.items || []).map((i) => i.str || "").join(" ").replace(/\s+/g, " ").trim();
+                if (pageText) chunks.push(`[Página ${p}] ${pageText}`);
+            }
+            return chunks.join("\n\n").slice(0, 12000);
+        }
+
+        function loadCustomRubric() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_RUBRIC);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    customRubric = {
+                        fileName: String(parsed.fileName || ""),
+                        text: String(parsed.text || ""),
+                        active: Boolean(parsed.active)
+                    };
+                }
+            } catch (e) {}
+            renderCustomRubricUI();
+        }
+
+        function saveCustomRubric() {
+            try {
+                localStorage.setItem(STORAGE_KEY_CUSTOM_RUBRIC, JSON.stringify(customRubric));
+            } catch (e) {}
+        }
+
+        function renderCustomRubricUI() {
+            const hasRubric = Boolean(customRubric.text.trim());
+            if (!hasRubric) {
+                customRubricBadge.textContent = "Desactivada (usa asignatura/ciclo)";
+                customRubricBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700";
+                customRubricFilename.textContent = "Opcional: sube un PDF con tus criterios, solucionario o pautas para evaluar sobre él.";
+                customRubricDetails.classList.add("hidden");
+                btnClearRubricPdf.classList.add("hidden");
+                customRubricText.value = "";
+                customRubricActive.checked = false;
+                return;
+            }
+
+            customRubricDetails.classList.remove("hidden");
+            btnClearRubricPdf.classList.remove("hidden");
+            customRubricFilename.textContent = `Documento: ${customRubric.fileName || "Rúbrica PDF"} (${customRubric.text.length} caracteres)`;
+            customRubricText.value = customRubric.text;
+            customRubricActive.checked = customRubric.active;
+
+            if (customRubric.active) {
+                customRubricBadge.textContent = "Activa (PDF)";
+                customRubricBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800";
+            } else {
+                customRubricBadge.textContent = "Guardada (inactiva)";
+                customRubricBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+            }
+        }
+
+        rubricPdfInput.addEventListener("change", async (e) => {
+            const file = e.target.files && e.target.files[0];
+            rubricPdfInput.value = "";
+            if (!file) return;
+            try {
+                showToast(`Leyendo rúbrica de ${file.name}...`, "info");
+                const extracted = await extractTextFromPdf(file);
+                if (!extracted.trim()) {
+                    showToast("El PDF no contenía texto seleccionable.", "error");
+                    return;
+                }
+                customRubric = { fileName: file.name, text: extracted, active: true };
+                saveCustomRubric();
+                renderCustomRubricUI();
+                showToast("Rúbrica PDF cargada y activada.", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("No se pudo leer el PDF de rúbrica.", "error");
+            }
+        });
+
+        customRubricActive.addEventListener("change", () => {
+            customRubric.active = customRubricActive.checked;
+            saveCustomRubric();
+            renderCustomRubricUI();
+        });
+
+        customRubricText.addEventListener("input", () => {
+            customRubric.text = customRubricText.value;
+            saveCustomRubric();
+        });
+
+        btnClearRubricPdf.addEventListener("click", () => {
+            customRubric = { fileName: "", text: "", active: false };
+            saveCustomRubric();
+            renderCustomRubricUI();
+            showToast("Rúbrica PDF eliminada.", "info");
+        });
+
+        function getActiveCustomRubricText() {
+            if (!customRubric.active) return "";
+            const txt = (customRubricText.value || customRubric.text || "").trim();
+            return txt ? txt.slice(0, 12000) : "";
+        }
+
+        // --- CAMBIO DE ASIGNATURA Y CICLO ---
+        function applySubjectAndCycle(resetWeightsToSubject = true) {
+            const cfg = getCurrentSubjectConfig();
+            const ciclo = cicloSelect.value;
+
+            subjectCicloBanner.innerHTML = cfg.bannerByCycle[ciclo] || "";
+
+            CRITERIA_KEYS.forEach((k) => {
+                weightLabels[k].textContent = `${cfg.shortNames[k]} (%)`;
+                if (resetWeightsToSubject) {
+                    weights[k] = cfg.weights[k];
+                    weightInputs[k].value = cfg.weights[k];
+                }
+            });
+
+            syncWeightsFromInputs();
+            renderRubricCriteria();
+            updateRadiography();
+        }
+
+        subjectSelect.addEventListener("change", () => {
+            applySubjectAndCycle(true);
+            showToast(`Asignatura cambiada a ${getCurrentSubjectConfig().label}.`, "info");
+        });
+
+        cicloSelect.addEventListener("change", () => {
+            applySubjectAndCycle(false);
+        });
+
+        // --- PESTAÑAS Y EJEMPLOS ---
+        tabPhoto.addEventListener("click", () => {
+            activeInputTab = "photo";
+            tabPhoto.className = "px-2.5 py-1 rounded-md text-xs font-bold bg-white text-indigo-700 shadow-sm transition";
+            tabText.className = "px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-800 transition";
+            panelInputPhoto.classList.remove("hidden");
+            panelInputText.classList.add("hidden");
+            updateAnalyzeButtonLabel();
+        });
+
+        tabText.addEventListener("click", () => {
+            activeInputTab = "text";
+            tabText.className = "px-2.5 py-1 rounded-md text-xs font-bold bg-white text-indigo-700 shadow-sm transition";
+            tabPhoto.className = "px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-800 transition";
+            panelInputText.classList.remove("hidden");
+            panelInputPhoto.classList.add("hidden");
+            btnAnalyzeLabel.textContent = "Analizar Tarea";
+        });
+
+        btnLoadExample.addEventListener("click", () => {
+            const cfg = getCurrentSubjectConfig();
+            essayTextInput.value = cfg.examples[cicloSelect.value] || cfg.examples["3-4"];
+            showToast(`Ejemplo de ${cfg.label} (${cicloSelect.value.replace("-", "º-")}º) cargado.`, "success");
+        });
+
+        // --- CARGA DE FOTOS / PDF + PRIVACIDAD ---
+        function createPageEntry(sourceEl, srcWidth, srcHeight, title) {
+            const maxSide = 1600;
+            let w = srcWidth;
+            let h = srcHeight;
+            if (w > maxSide || h > maxSide) {
+                if (w >= h) {
+                    h = Math.max(1, Math.round((h * maxSide) / w));
+                    w = maxSide;
+                } else {
+                    w = Math.max(1, Math.round((w * maxSide) / h));
+                    h = maxSide;
+                }
+            }
+
+            const baseCanvas = document.createElement("canvas");
+            baseCanvas.width = w;
+            baseCanvas.height = h;
+            baseCanvas.getContext("2d").drawImage(sourceEl, 0, 0, w, h);
+
+            const maskCanvas = document.createElement("canvas");
+            maskCanvas.width = w;
+            maskCanvas.height = h;
+
+            const thumbCanvas = document.createElement("canvas");
+            thumbCanvas.width = 120;
+            thumbCanvas.height = Math.max(60, Math.round((h * 120) / w));
+            thumbCanvas.getContext("2d").drawImage(baseCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+
+            return {
+                title: title || "Página",
+                baseCanvas,
+                maskCanvas,
+                thumbUrl: thumbCanvas.toDataURL("image/jpeg", 0.7)
+            };
+        }
+
+        function loadImageElement(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = dataUrl;
+            });
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => resolve(ev.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function readFileAsArrayBuffer(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => resolve(ev.target.result);
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        async function extractPdfPages(file) {
+            if (!window.pdfjsLib) throw new Error("PDF.js no está disponible.");
+            const buf = await readFileAsArrayBuffer(file);
+            const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+            const entries = [];
+            for (let p = 1; p <= pdf.numPages; p++) {
+                const page = await pdf.getPage(p);
+                const viewport = page.getViewport({ scale: 1.8 });
+                const tempCanvas = document.createElement("canvas");
+                tempCanvas.width = Math.round(viewport.width);
+                tempCanvas.height = Math.round(viewport.height);
+                await page.render({ canvasContext: tempCanvas.getContext("2d"), viewport }).promise;
+                entries.push(createPageEntry(tempCanvas, tempCanvas.width, tempCanvas.height, `${file.name} · Pág. ${p}/${pdf.numPages}`));
+            }
+            return entries;
+        }
+
+        async function handleFilesList(fileList) {
+            const files = Array.from(fileList || []);
+            if (!files.length) return;
+            const startCount = pagesQueue.length;
+            let added = 0;
+
+            for (const file of files) {
+                const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+                const isImage = file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp|tiff?)$/i.test(file.name);
+                try {
+                    if (isPdf) {
+                        showToast(`Cargando páginas de ${file.name}...`, "info");
+                        const pdfPages = await extractPdfPages(file);
+                        pagesQueue.push(...pdfPages);
+                        added += pdfPages.length;
+                    } else if (isImage) {
+                        const dataUrl = await readFileAsDataUrl(file);
+                        const img = await loadImageElement(dataUrl);
+                        pagesQueue.push(createPageEntry(img, img.width, img.height, file.name));
+                        added += 1;
+                    } else {
+                        showToast(`Formato no compatible en "${file.name}".`, "error");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast(`No se pudo leer "${file.name}".`, "error");
+                }
+            }
+
+            if (added > 0) {
+                currentPageIndex = startCount === 0 ? 0 : pagesQueue.length - added;
+                uploadDropzone.classList.add("hidden");
+                previewWrapper.classList.remove("hidden");
+                renderCurrentPage();
+                renderThumbnailsStrip();
+                updateAnalyzeButtonLabel();
+                showToast(`Se ${added === 1 ? "cargó 1 página/foto" : `cargaron ${added} páginas/fotos`}. Tapa los nombres antes de analizar.`, "success");
+            }
+        }
+
+        function getActivePage() {
+            if (!pagesQueue.length) return null;
+            if (currentPageIndex < 0) currentPageIndex = 0;
+            if (currentPageIndex >= pagesQueue.length) currentPageIndex = pagesQueue.length - 1;
+            return pagesQueue[currentPageIndex];
+        }
+
+        function renderCurrentPage() {
+            const page = getActivePage();
+            if (!page) return;
+            privacyCanvas.width = page.baseCanvas.width;
+            privacyCanvas.height = page.baseCanvas.height;
+            ctx.clearRect(0, 0, privacyCanvas.width, privacyCanvas.height);
+            ctx.drawImage(page.baseCanvas, 0, 0);
+            ctx.drawImage(page.maskCanvas, 0, 0);
+
+            pageCounterLabel.textContent = `Página ${currentPageIndex + 1} de ${pagesQueue.length}`;
+            pageTitleLabel.textContent = page.title;
+            btnPrevPage.disabled = currentPageIndex <= 0;
+            btnNextPage.disabled = currentPageIndex >= pagesQueue.length - 1;
+        }
+
+        function refreshActivePageThumbnail() {
+            const page = getActivePage();
+            if (!page) return;
+            const thumbCanvas = document.createElement("canvas");
+            thumbCanvas.width = 120;
+            thumbCanvas.height = Math.max(60, Math.round((page.baseCanvas.height * 120) / page.baseCanvas.width));
+            const tCtx = thumbCanvas.getContext("2d");
+            tCtx.drawImage(page.baseCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+            tCtx.drawImage(page.maskCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+            page.thumbUrl = thumbCanvas.toDataURL("image/jpeg", 0.7);
+            renderThumbnailsStrip();
+        }
+
+        function renderThumbnailsStrip() {
+            thumbnailsStrip.innerHTML = "";
+            if (!pagesQueue.length) return;
+
+            pagesQueue.forEach((p, idx) => {
+                const active = idx === currentPageIndex;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `relative shrink-0 rounded-lg overflow-hidden border-2 transition focus:outline-none ${
+                    active ? "border-indigo-600 ring-2 ring-indigo-500/30" : "border-slate-200 opacity-75 hover:opacity-100"
+                }`;
+                btn.title = p.title;
+                btn.innerHTML = `
+                    <img src="${p.thumbUrl}" alt="${escapeHtml(p.title)}" class="h-14 w-auto object-cover block">
+                    <span class="absolute bottom-0 inset-x-0 bg-slate-900/75 text-white text-[10px] font-bold text-center py-0.5">
+                        ${idx + 1}
+                    </span>
+                `;
+                btn.addEventListener("click", () => {
+                    currentPageIndex = idx;
+                    renderCurrentPage();
+                    renderThumbnailsStrip();
+                    updateAnalyzeButtonLabel();
+                });
+                thumbnailsStrip.appendChild(btn);
+            });
+        }
+
+        function updateAnalyzeButtonLabel() {
+            if (activeInputTab !== "photo") {
+                btnAnalyzeLabel.textContent = "Analizar Tarea";
+                return;
+            }
+            btnAnalyzeLabel.textContent = pagesQueue.length > 1
+                ? `Analizar Página ${currentPageIndex + 1} de ${pagesQueue.length}`
+                : "Analizar Tarea";
+        }
+
+        btnPrevPage.addEventListener("click", () => {
+            if (currentPageIndex > 0) {
+                currentPageIndex -= 1;
+                renderCurrentPage();
+                renderThumbnailsStrip();
+                updateAnalyzeButtonLabel();
+            }
+        });
+
+        btnNextPage.addEventListener("click", () => {
+            if (currentPageIndex < pagesQueue.length - 1) {
+                currentPageIndex += 1;
+                renderCurrentPage();
+                renderThumbnailsStrip();
+                updateAnalyzeButtonLabel();
+            }
+        });
+
+        imageInput.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files.length) {
+                handleFilesList(e.target.files);
+                imageInput.value = "";
+            }
+        });
+
+        imageInputAdd.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files.length) {
+                handleFilesList(e.target.files);
+                imageInputAdd.value = "";
+            }
+        });
+
+        uploadDropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            uploadDropzone.classList.add("border-indigo-500", "bg-indigo-100/70");
+        });
+        uploadDropzone.addEventListener("dragleave", () => {
+            uploadDropzone.classList.remove("border-indigo-500", "bg-indigo-100/70");
+        });
+        uploadDropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            uploadDropzone.classList.remove("border-indigo-500", "bg-indigo-100/70");
+            if (e.dataTransfer.files && e.dataTransfer.files.length) {
+                handleFilesList(e.dataTransfer.files);
+            }
+        });
+
+        function getCanvasPoint(clientX, clientY) {
+            const rect = privacyCanvas.getBoundingClientRect();
+            const scaleX = privacyCanvas.width / rect.width;
+            const scaleY = privacyCanvas.height / rect.height;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function getBrushRadius() {
+            const ratio = parseFloat(brushSizeSelect.value) || 0.035;
+            return Math.max(8, Math.round(privacyCanvas.width * ratio * 0.5));
+        }
+
+        function startBrush(clientX, clientY) {
+            const page = getActivePage();
+            if (!page) return;
+            isDrawingMask = true;
+            lastPoint = getCanvasPoint(clientX, clientY);
+            const r = getBrushRadius();
+            const mCtx = page.maskCanvas.getContext("2d");
+            mCtx.fillStyle = "#0f172a";
+            mCtx.beginPath();
+            mCtx.arc(lastPoint.x, lastPoint.y, r, 0, Math.PI * 2);
+            mCtx.fill();
+            renderCurrentPage();
+        }
+
+        function moveBrush(clientX, clientY) {
+            const page = getActivePage();
+            if (!isDrawingMask || !lastPoint || !page) return;
+            const pt = getCanvasPoint(clientX, clientY);
+            const r = getBrushRadius();
+            const mCtx = page.maskCanvas.getContext("2d");
+            mCtx.strokeStyle = "#0f172a";
+            mCtx.lineWidth = r * 2;
+            mCtx.lineCap = "round";
+            mCtx.lineJoin = "round";
+            mCtx.beginPath();
+            mCtx.moveTo(lastPoint.x, lastPoint.y);
+            mCtx.lineTo(pt.x, pt.y);
+            mCtx.stroke();
+            lastPoint = pt;
+            renderCurrentPage();
+        }
+
+        function stopBrush() {
+            if (!isDrawingMask) return;
+            isDrawingMask = false;
+            lastPoint = null;
+            refreshActivePageThumbnail();
+        }
+
+        privacyCanvas.addEventListener("mousedown", (e) => startBrush(e.clientX, e.clientY));
+        window.addEventListener("mousemove", (e) => moveBrush(e.clientX, e.clientY));
+        window.addEventListener("mouseup", stopBrush);
+
+        privacyCanvas.addEventListener("touchstart", (e) => {
+            if (e.touches.length === 1) {
+                e.preventDefault();
+                startBrush(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+        privacyCanvas.addEventListener("touchmove", (e) => {
+            if (e.touches.length === 1) {
+                e.preventDefault();
+                moveBrush(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+        privacyCanvas.addEventListener("touchend", stopBrush);
+
+        btnCoverTop.addEventListener("click", () => {
+            const page = getActivePage();
+            if (!page) return;
+            const topBandHeight = Math.round(page.maskCanvas.height * 0.15);
+            const mCtx = page.maskCanvas.getContext("2d");
+            mCtx.fillStyle = "#0f172a";
+            mCtx.fillRect(0, 0, page.maskCanvas.width, topBandHeight);
+            renderCurrentPage();
+            refreshActivePageThumbnail();
+            showToast("Franja protectora aplicada en el 15% superior.", "success");
+        });
+
+        btnResetImage.addEventListener("click", () => {
+            const page = getActivePage();
+            if (!page) return;
+            page.maskCanvas.getContext("2d").clearRect(0, 0, page.maskCanvas.width, page.maskCanvas.height);
+            renderCurrentPage();
+            refreshActivePageThumbnail();
+            showToast("Máscara de esta página limpiada.", "info");
+        });
+
+        btnChangeImage.addEventListener("click", () => {
+            pagesQueue = [];
+            currentPageIndex = 0;
+            imageInput.value = "";
+            imageInputAdd.value = "";
+            thumbnailsStrip.innerHTML = "";
+            previewWrapper.classList.add("hidden");
+            uploadDropzone.classList.remove("hidden");
+            updateAnalyzeButtonLabel();
+        });
+
+        // --- PESOS Y NOTA ---
+        function syncWeightsFromInputs() {
+            CRITERIA_KEYS.forEach((k) => {
+                const raw = parseFloat(weightInputs[k].value);
+                weights[k] = Number.isFinite(raw) && raw >= 0 ? raw : 0;
+            });
+            const total = CRITERIA_KEYS.reduce((acc, k) => acc + weights[k], 0);
+            weightsTotalBadge.textContent = `Total: ${total}%`;
+            weightsTotalBadge.className = total === 100
+                ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
+                : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+            updateScoreDisplay();
+        }
+
+        Object.values(weightInputs).forEach((input) => input.addEventListener("input", syncWeightsFromInputs));
+
+        btnResetWeights.addEventListener("click", () => {
+            const cfg = getCurrentSubjectConfig();
+            weights = { ...cfg.weights };
+            CRITERIA_KEYS.forEach((k) => {
+                weightInputs[k].value = cfg.weights[k];
+            });
+            syncWeightsFromInputs();
+            showToast(`Pesos restablecidos para ${cfg.label}.`, "info");
+        });
+
+        function computeWeightedScore10(sc = scores, w = weights) {
+            const totalWeight = CRITERIA_KEYS.reduce((sum, k) => sum + (Number(w[k]) || 0), 0);
+            if (totalWeight <= 0) {
+                const avg4 = CRITERIA_KEYS.reduce((sum, k) => sum + sc[k], 0) / CRITERIA_KEYS.length;
+                return ((avg4 / 4) * 10).toFixed(1);
+            }
+            const weightedOn4 = CRITERIA_KEYS.reduce((sum, k) => sum + sc[k] * (Number(w[k]) || 0), 0) / totalWeight;
+            return ((weightedOn4 / 4) * 10).toFixed(1);
+        }
+
+        function updateScoreDisplay() {
+            const cfg = getCurrentSubjectConfig();
+            finalScoreDisplay.textContent = computeWeightedScore10();
+            classroomQuickSummary.textContent =
+                `${cfg.shortNames.c1}: ${scores.c1} | ${cfg.shortNames.c2}: ${scores.c2} | ${cfg.shortNames.c3}: ${scores.c3} | ${cfg.shortNames.c4}: ${scores.c4}`;
+        }
+
+        function renderRubricCriteria() {
+            const cfg = getCurrentSubjectConfig();
+            const ciclo = cicloSelect.value;
+            const descByCiclo = cfg.descriptors[ciclo] || cfg.descriptors["3-4"];
+            rubricCriteriaList.innerHTML = "";
+
+            CRITERIA_KEYS.forEach((key) => {
+                const selectedScore = scores[key];
+                const currentDescriptor = (descByCiclo[key] && descByCiclo[key][selectedScore]) || "";
+
+                let levelButtonsHtml = "";
+                [4, 3, 2, 1].forEach((lvl) => {
+                    const isActive = selectedScore === lvl;
+                    const activeClass = isActive
+                        ? "bg-indigo-600 text-white border-indigo-600 shadow-sm font-extrabold"
+                        : "bg-white text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 font-semibold";
+                    levelButtonsHtml += `
+                        <button type="button"
+                            data-criterion="${key}"
+                            data-level="${lvl}"
+                            class="level-select-btn py-1 px-1.5 rounded-md border text-[11px] transition text-center ${activeClass}">
+                            ${lvl}
+                        </button>
+                    `;
+                });
+
+                const card = document.createElement("div");
+                card.className = "border border-slate-200 rounded-xl p-2.5 bg-slate-50/60 space-y-1.5";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(cfg.criteriaNames[key])}</span>
+                        <span class="text-[10px] font-bold text-indigo-800 bg-indigo-100 px-1.5 py-0.5 rounded-full shrink-0">
+                            ${selectedScore}/4
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1">
+                        ${levelButtonsHtml}
+                    </div>
+                    <p class="text-[11px] text-slate-600 bg-white border border-slate-200/70 rounded-lg px-2 py-1 leading-tight line-clamp-2" title="${escapeHtml(currentDescriptor)}">
+                        ${escapeHtml(currentDescriptor)}
+                    </p>
+                `;
+                rubricCriteriaList.appendChild(card);
+            });
+
+            document.querySelectorAll(".level-select-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    scores[btn.getAttribute("data-criterion")] = parseInt(btn.getAttribute("data-level"), 10);
+                    updateScoreDisplay();
+                    renderRubricCriteria();
+                });
+            });
+        }
+
+        // --- ANÁLISIS CON GEMINI API + FALLBACK DEMO ---
+        async function requestGeminiWithModel(apiKey, modelName, payload) {
+            const cleanModel = String(modelName || "").replace(/^models\//, "").trim();
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const errorBody = await res.text();
+                const err = new Error(`HTTP ${res.status} (${cleanModel}): ${errorBody}`);
+                err.status = res.status;
+                err.body = errorBody;
+                throw err;
+            }
+
+            const json = await res.json();
+            const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error(`La respuesta de ${cleanModel} no incluyó contenido.`);
+
+            return { data: JSON.parse(rawText), modelUsed: cleanModel };
+        }
+
+        async function discoverAvailableModels(apiKey) {
+            const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(listUrl);
+            if (!res.ok) return [];
+            const info = await res.json();
+            const models = Array.isArray(info?.models) ? info.models : [];
+            return models
+                .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+                .map((m) => String(m.name || "").replace(/^models\//, ""))
+                .filter(Boolean)
+                .sort((a, b) => {
+                    const aFlash = a.includes("flash") ? 0 : 1;
+                    const bFlash = b.includes("flash") ? 0 : 1;
+                    if (aFlash !== bFlash) return aFlash - bFlash;
+                    return b.localeCompare(a);
+                });
+        }
+
+        async function callGeminiAPI(apiKey, subjectKey, ciclo, imageBase64, textContent, customRubricText = "") {
+            const cfg = SUBJECT_CONFIGS[subjectKey] || SUBJECT_CONFIGS.matematicas;
+            const rubricBlock = customRubricText
+                ? `\n\nRÚBRICA PERSONALIZADA SUBIDA POR EL DOCENTE (PRIORITARIA):\n"""${customRubricText}"""\nAplica fielmente esta rúbrica al puntuar de 1 a 4 y redactar el comentario.`
+                : "";
+
+            const systemInstruction = `Eres un maestro experto de Educación Primaria en España para la asignatura de ${cfg.label} (${ciclo.replace("-", "º-")}º de Primaria). Evalúa la tarea con criterios formativos, cercanos y constructivos.
+Criterios:
+- c1 (${cfg.criteriaNames.c1})
+- c2 (${cfg.criteriaNames.c2})
+- c3 (${cfg.criteriaNames.c3})
+- c4 (${cfg.criteriaNames.c4})${rubricBlock}
+Responde estrictamente en JSON válido.`;
+
+            const parts = [];
+            if (imageBase64) {
+                parts.push({
+                    text: "Lee y transcribe el contenido visible de esta foto o página de ficha/tarea (ignora zonas tapadas con negro por privacidad), evalúa c1, c2, c3 y c4 del 1 al 4, indica hasta 4 puntos o errores a revisar ('mal' -> 'bien') y redacta un comentario motivador en segunda persona ('tú') para Google Classroom."
+                });
+                parts.push({ inlineData: { mimeType: "image/jpeg", data: imageBase64 } });
+            } else {
+                parts.push({
+                    text: `Evalúa esta tarea de ${cfg.label} (${ciclo.replace("-", "º-")}º Primaria): """${textContent}""". Puntúa c1, c2, c3 y c4 del 1 al 4, indica hasta 4 puntos o errores a revisar ('mal' -> 'bien') y redacta un comentario motivador en segunda persona ('tú') para Google Classroom.`
+                });
+            }
+
+            const payload = {
+                contents: [{ role: "user", parts }],
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            transcripcion: { type: "STRING" },
+                            puntuaciones: {
+                                type: "OBJECT",
+                                properties: {
+                                    c1: { type: "INTEGER" },
+                                    c2: { type: "INTEGER" },
+                                    c3: { type: "INTEGER" },
+                                    c4: { type: "INTEGER" }
+                                },
+                                required: ["c1", "c2", "c3", "c4"]
+                            },
+                            faltas: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        mal: { type: "STRING" },
+                                        bien: { type: "STRING" }
+                                    },
+                                    required: ["mal", "bien"]
+                                }
+                            },
+                            comentario_alumno: { type: "STRING" }
+                        },
+                        required: ["transcripcion", "puntuaciones", "faltas", "comentario_alumno"]
+                    }
+                }
+            };
+
+            const candidates = [...DEFAULT_GEMINI_MODELS];
+            let lastError = null;
+
+            for (const modelName of candidates) {
+                try {
+                    const result = await requestGeminiWithModel(apiKey, modelName, payload);
+                    result.data._modelUsed = result.modelUsed;
+                    return result.data;
+                } catch (err) {
+                    lastError = err;
+                    const isNotFound = err?.status === 404 || String(err?.body || "").includes("NOT_FOUND");
+                    if (!isNotFound) throw err;
+                }
+            }
+
+            try {
+                const discovered = await discoverAvailableModels(apiKey);
+                for (const modelName of discovered) {
+                    if (candidates.includes(modelName)) continue;
+                    try {
+                        const result = await requestGeminiWithModel(apiKey, modelName, payload);
+                        result.data._modelUsed = result.modelUsed;
+                        return result.data;
+                    } catch (err) {
+                        lastError = err;
+                    }
+                }
+            } catch (_) {}
+
+            throw lastError || new Error("No se encontró ningún modelo compatible de Gemini.");
+        }
+
+        function generateDemoEvaluation(subjectKey, ciclo, textOrLabel, hasCustomRubric = false) {
+            const cfg = SUBJECT_CONFIGS[subjectKey] || SUBJECT_CONFIGS.matematicas;
+            const sample = (textOrLabel || "").trim();
+            const isText = sample.length > 15;
+            const wordCount = isText ? sample.split(/\s+/).length : 45;
+
+            const c1 = wordCount >= 20 ? 4 : 3;
+            const c2 = 3;
+            const c3 = ciclo === "5-6" ? 3 : 4;
+            const c4 = 3;
+
+            const rubricNote = hasCustomRubric ? ` (Con rúbrica PDF "${customRubric.fileName || "cargada"}")` : "";
+
+            return {
+                transcripcion: isText
+                    ? sample
+                    : `${textOrLabel || "Página"} evaluada en modo demostración · ${cfg.label} (${ciclo.replace("-", "º-")}º)${rubricNote}. Añade tu clave de Gemini en 'API' para analizar fotos o PDFs reales.`,
+                puntuaciones: { c1, c2, c3, c4 },
+                faltas: cfg.defaultMistakes[ciclo] || cfg.defaultMistakes["3-4"],
+                comentario_alumno: `¡Buen trabajo en ${cfg.label}! Has abordado la propuesta de ${ciclo.replace("-", "º-")}º de Primaria con esfuerzo. Revisa los puntos sugeridos y sigue practicando.`
+            };
+        }
+
+        btnAnalyze.addEventListener("click", async () => {
+            const subjectKey = subjectSelect.value;
+            const ciclo = cicloSelect.value;
+            let imageBase64 = null;
+            const textInputVal = essayTextInput.value.trim();
+            const activePage = getActivePage();
+
+            if (activeInputTab === "photo") {
+                if (!activePage) {
+                    showToast("Sube una foto, varias fotos o un PDF primero, o cambia a 'Texto / Ejemplo'.", "error");
+                    return;
+                }
+                const exportCanvas = document.createElement("canvas");
+                exportCanvas.width = activePage.baseCanvas.width;
+                exportCanvas.height = activePage.baseCanvas.height;
+                const eCtx = exportCanvas.getContext("2d");
+                eCtx.drawImage(activePage.baseCanvas, 0, 0);
+                eCtx.drawImage(activePage.maskCanvas, 0, 0);
+                imageBase64 = exportCanvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+            } else if (!textInputVal) {
+                showToast("Escribe una tarea o pulsa 'Cargar ejemplo'.", "error");
+                return;
+            }
+
+            const activeRubricText = getActiveCustomRubricText();
+            loadingTitle.textContent = activeInputTab === "photo" && pagesQueue.length > 1
+                ? `Evaluando página ${currentPageIndex + 1} de ${pagesQueue.length}...`
+                : "Evaluando la tarea...";
+
+            rubricWorkspace.classList.add("hidden");
+            loadingState.classList.remove("hidden");
+            btnAnalyze.disabled = true;
+
+            const apiKey = getApiKey();
+            const labelForDemo = activeInputTab === "photo" ? (activePage?.title || "Foto") : textInputVal;
+
+            try {
+                let evalData;
+                if (apiKey) {
+                    evalData = await callGeminiAPI(apiKey, subjectKey, ciclo, imageBase64, textInputVal, activeRubricText);
+                    currentSourceLabel = `Gemini (${evalData._modelUsed || "API"})${activeRubricText ? " · PDF Rúbrica" : ""}`;
+                } else {
+                    await new Promise((r) => setTimeout(r, 650));
+                    evalData = generateDemoEvaluation(subjectKey, ciclo, labelForDemo, Boolean(activeRubricText));
+                    currentSourceLabel = `Modo Demo${activeRubricText ? " · PDF Rúbrica" : ""}`;
+                }
+
+                const clamp4 = (n) => Math.max(1, Math.min(4, Math.round(Number(n) || 3)));
+                scores = {
+                    c1: clamp4(evalData.puntuaciones?.c1),
+                    c2: clamp4(evalData.puntuaciones?.c2),
+                    c3: clamp4(evalData.puntuaciones?.c3),
+                    c4: clamp4(evalData.puntuaciones?.c4)
+                };
+
+                currentMistakes = Array.isArray(evalData.faltas) ? evalData.faltas.slice(0, 4) : [];
+                currentTranscription = evalData.transcripcion || "";
+                classroomComment.value = evalData.comentario_alumno || "";
+
+                evalSourceBadge.textContent = currentSourceLabel;
+                updateScoreDisplay();
+                renderRubricCriteria();
+                renderMistakesAndTranscription();
+                showToast(apiKey ? "Tarea evaluada con Gemini." : "Evaluación de ejemplo generada.", "success");
+            } catch (err) {
+                console.error(err);
+                const fallback = generateDemoEvaluation(subjectKey, ciclo, labelForDemo, Boolean(activeRubricText));
+                scores = fallback.puntuaciones;
+                currentMistakes = fallback.faltas;
+                currentTranscription = fallback.transcripcion;
+                classroomComment.value = fallback.comentario_alumno;
+                currentSourceLabel = "Modo Demo (Fallback tras error API)";
+                evalSourceBadge.textContent = currentSourceLabel;
+                updateScoreDisplay();
+                renderRubricCriteria();
+                renderMistakesAndTranscription();
+                showToast("No se pudo conectar con la API; se aplicó el modo demo.", "error");
+            } finally {
+                loadingState.classList.add("hidden");
+                rubricWorkspace.classList.remove("hidden");
+                btnAnalyze.disabled = false;
+            }
+        });
+
+        function renderMistakesAndTranscription() {
+            mistakesList.innerHTML = "";
+            if (!currentMistakes.length) {
+                mistakesList.innerHTML = '<li class="text-emerald-700 font-semibold">¡Sin puntos pendientes marcados!</li>';
+            } else {
+                currentMistakes.forEach((m) => {
+                    const li = document.createElement("li");
+                    li.className = "flex items-center gap-1.5 bg-white px-2 py-1 rounded-md border border-rose-100";
+                    li.innerHTML = `
+                        <span class="line-through text-rose-600 font-medium">${escapeHtml(m.mal)}</span>
+                        <span class="text-slate-400">→</span>
+                        <span class="text-emerald-700 font-bold">${escapeHtml(m.bien)}</span>
+                    `;
+                    mistakesList.appendChild(li);
+                });
+            }
+            transcriptionText.textContent = currentTranscription || "Sin transcripción disponible.";
+        }
+
+        btnCopyComment.addEventListener("click", () => {
+            if (!classroomComment.value.trim()) {
+                showToast("No hay comentario para copiar.", "error");
+                return;
+            }
+            classroomComment.select();
+            classroomComment.setSelectionRange(0, 999999);
+            try {
+                document.execCommand("copy");
+                copyBtnText.textContent = "¡Copiado!";
+                showToast("Comentario copiado al portapapeles.", "success");
+                setTimeout(() => { copyBtnText.textContent = "Copiar comentario"; }, 2000);
+            } catch (e) {
+                showToast("Selecciona el texto y usa Ctrl+C / Cmd+C.", "error");
+            }
+        });
+
+        // --- REGISTRO DE CLASE Y EXPORTACIÓN CSV ---
+        function loadRegistry() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_REGISTRY);
+                classRegistry = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(classRegistry)) classRegistry = [];
+            } catch (e) {
+                classRegistry = [];
+            }
+        }
+
+        function saveRegistry() {
+            try {
+                localStorage.setItem(STORAGE_KEY_REGISTRY, JSON.stringify(classRegistry));
+            } catch (e) {}
+        }
+
+        btnSaveRegistry.addEventListener("click", () => {
+            const cfg = getCurrentSubjectConfig();
+            const rawName = studentNameInput.value.trim();
+            const alumnoLabel = rawName || `Alumno ${classRegistry.length + 1}`;
+            const areaCicloLabel = `${cfg.label} (${cicloSelect.value.replace("-", "º-")}º)`;
+            const nota = computeWeightedScore10();
+
+            classRegistry.push({
+                id: Date.now() + Math.random(),
+                alumno: alumnoLabel,
+                areaCiclo: areaCicloLabel,
+                c1: scores.c1,
+                c2: scores.c2,
+                c3: scores.c3,
+                c4: scores.c4,
+                nota,
+                comentario: classroomComment.value.trim()
+            });
+
+            saveRegistry();
+            renderRegistryTable();
+            updateRadiography();
+            studentNameInput.value = "";
+            showToast(`Guardado "${alumnoLabel}" (${nota}/10).`, "success");
+        });
+
+        function renderRegistryTable() {
+            registryCountBadge.textContent = `${classRegistry.length} ${classRegistry.length === 1 ? "alumno" : "alumnos"}`;
+            registryTbody.innerHTML = "";
+
+            if (!classRegistry.length) {
+                registryTbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-6 text-center text-slate-400 text-xs">
+                            Aún no hay alumnos registrados. Evalúa una tarea y pulsa <strong>"Guardar en Registro"</strong>.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            classRegistry.forEach((item) => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50/90 transition";
+                tr.innerHTML = `
+                    <td class="py-2 px-2.5 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(item.alumno)}</td>
+                    <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap">${escapeHtml(item.areaCiclo)}</td>
+                    <td class="py-2 px-2.5 font-mono text-[11px] text-slate-700 whitespace-nowrap">
+                        C1:${item.c1} · C2:${item.c2} · C3:${item.c3} · C4:${item.c4}
+                    </td>
+                    <td class="py-2 px-2.5 whitespace-nowrap">
+                        <span class="inline-block bg-teal-50 text-teal-700 border border-teal-200 font-extrabold px-2 py-0.5 rounded-md">
+                            ${escapeHtml(item.nota)}
+                        </span>
+                    </td>
+                    <td class="py-2 px-2.5 text-slate-600 max-w-xs truncate" title="${escapeHtml(item.comentario)}">
+                        ${escapeHtml(item.comentario)}
+                    </td>
+                    <td class="py-2 px-2.5 text-right whitespace-nowrap">
+                        <button type="button" data-id="${item.id}" class="delete-row-btn text-slate-400 hover:text-rose-600 p-1 rounded-lg hover:bg-rose-50 transition" title="Eliminar fila">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </td>
+                `;
+                registryTbody.appendChild(tr);
+            });
+
+            document.querySelectorAll(".delete-row-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const targetId = Number(btn.getAttribute("data-id"));
+                    classRegistry = classRegistry.filter((row) => row.id !== targetId);
+                    saveRegistry();
+                    renderRegistryTable();
+                    updateRadiography();
+                    showToast("Fila eliminada.", "info");
+                });
+            });
+        }
+
+        btnClearRegistry.addEventListener("click", () => {
+            if (!classRegistry.length) return;
+            classRegistry = [];
+            saveRegistry();
+            renderRegistryTable();
+            updateRadiography();
+            showToast("Registro vaciado.", "info");
+        });
+
+        btnExportCsv.addEventListener("click", () => {
+            if (!classRegistry.length) {
+                showToast("Guarda al menos un alumno antes de descargar el CSV.", "error");
+                return;
+            }
+
+            const header = [
+                "Alumno / Nº",
+                "Asignatura y Ciclo",
+                "Criterio 1 (1-4)",
+                "Criterio 2 (1-4)",
+                "Criterio 3 (1-4)",
+                "Criterio 4 (1-4)",
+                "Nota Final (sobre 10)",
+                "Comentario Classroom"
+            ].join(";");
+
+            const rows = classRegistry.map((r) => {
+                const esc = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+                return [
+                    esc(r.alumno),
+                    esc(r.areaCiclo),
+                    r.c1,
+                    r.c2,
+                    r.c3,
+                    r.c4,
+                    esc(String(r.nota).replace(".", ",")),
+                    esc(r.comentario)
+                ].join(";");
+            });
+
+            const csvString = "\uFEFF" + [header, ...rows].join("\n");
+            const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Classroom_Tareas_Primaria_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("CSV / Excel descargado.", "success");
+        });
+
+        // --- RADIOGRAFÍA DEL AULA ---
+        function updateRadiography() {
+            const cfg = getCurrentSubjectConfig();
+            if (!classRegistry.length) {
+                classAvgScore.textContent = "— / 10";
+                classAvgSub.textContent = "Guarda alumnos para calcular la media.";
+                classCriteriaAvgs.innerHTML = `
+                    <div>${cfg.shortNames.c1}: — · ${cfg.shortNames.c2}: —</div>
+                    <div>${cfg.shortNames.c3}: — · ${cfg.shortNames.c4}: —</div>
+                `;
+                classWeakestTitle.textContent = "Sin datos suficientes";
+                classReviewTips.textContent = "Cuando registres al menos un alumno, aquí verás qué reforzar en la próxima sesión.";
+                return;
+            }
+
+            const count = classRegistry.length;
+            const sumGrades = classRegistry.reduce((acc, r) => acc + (parseFloat(String(r.nota).replace(",", ".")) || 0), 0);
+            const avgGrade = (sumGrades / count).toFixed(1);
+
+            const avgCrit = {};
+            CRITERIA_KEYS.forEach((k) => {
+                avgCrit[k] = classRegistry.reduce((acc, r) => acc + (Number(r[k]) || 0), 0) / count;
+            });
+
+            classAvgScore.textContent = `${avgGrade} / 10`;
+            classAvgSub.textContent = `Calculado sobre ${count} ${count === 1 ? "alumno registrado" : "alumnos registrados"}.`;
+            classCriteriaAvgs.innerHTML = `
+                <div>${cfg.shortNames.c1}: <strong>${avgCrit.c1.toFixed(1)}</strong> · ${cfg.shortNames.c2}: <strong>${avgCrit.c2.toFixed(1)}</strong></div>
+                <div>${cfg.shortNames.c3}: <strong>${avgCrit.c3.toFixed(1)}</strong> · ${cfg.shortNames.c4}: <strong>${avgCrit.c4.toFixed(1)}</strong></div>
+            `;
+
+            let weakestKey = CRITERIA_KEYS[0];
+            CRITERIA_KEYS.forEach((k) => {
+                if (avgCrit[k] < avgCrit[weakestKey]) weakestKey = k;
+            });
+
+            classWeakestTitle.textContent = `${cfg.criteriaNames[weakestKey]} (${avgCrit[weakestKey].toFixed(1)} / 4)`;
+            classReviewTips.textContent = cfg.reviewTips[weakestKey];
+        }
+
+        btnRefreshRadiography.addEventListener("click", () => {
+            updateRadiography();
+            showToast("Radiografía actualizada.", "info");
+        });
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = String(text ?? "");
+            return div.innerHTML;
+        }
+
+        // --- ARRANQUE INICIAL ---
+        loadCommentBank();
+        loadCustomRubric();
+        loadRegistry();
+        updateModeIndicator();
+        applySubjectAndCycle(true);
+        renderRegistryTable();
+        updateRadiography();
+    </script>
+</body>
+</html>
